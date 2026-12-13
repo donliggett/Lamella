@@ -1,0 +1,8 @@
+{
+  "id": "hover",
+  "name": "Hover preview",
+  "description": "Hovering a card opens a preview with trailer, spec sheet and actions.",
+  "kind": "universal",
+  "icon": "hover",
+  "entry": "index.js"
+}

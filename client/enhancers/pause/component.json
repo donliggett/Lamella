@@ -1,0 +1,8 @@
+{
+  "id": "pause",
+  "name": "Pause screen",
+  "description": "A quiet info screen after video has been paused for a moment.",
+  "kind": "universal",
+  "icon": "pause",
+  "entry": "index.js"
+}

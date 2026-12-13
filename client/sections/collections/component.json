@@ -1,0 +1,14 @@
+{
+  "id": "collections",
+  "name": "Collections",
+  "description": "Box sets as ruled tiles.",
+  "kind": "contained",
+  "icon": "collections",
+  "fits": ["home", "movies", "tvshows", "boxsets", "mixed"],
+  "data": { "sources": ["collections"], "default": { "source": "collections", "limit": 8 } },
+  "props": {
+    "title": { "type": "text", "label": "Title", "default": "Collections" }
+  },
+  "variants": ["tiles", "posters"],
+  "entry": "index.js"
+}

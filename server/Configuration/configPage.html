@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Lamella</title>
+</head>
+<body>
+<div id="LamellaConfigPage" data-role="page" class="page type-interior pluginConfigurationPage lmx" data-controller="__plugin/LamellaEditorJs">
+<style>
+.lmx { --x-line: rgba(255,255,255,.12); --x-raised: rgba(255,255,255,.04); --x-muted: rgba(255,255,255,.6); --x-accent: #c6f432; }
+.lmx .lmx-wrap { max-width: 1200px; margin: 0 auto; padding: 1.5em 1em 4em; }
+.lmx h2 { margin: 0 0 .2em; font-weight: 400; }
+.lmx .lmx-sub { color: var(--x-muted); margin: 0 0 1.2em; }
+.lmx .lmx-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--x-line); margin-bottom: 1.2em; }
+.lmx .lmx-tab { background: none; border: 0; color: var(--x-muted); padding: .8em 1.2em; font: inherit; cursor: pointer; border-bottom: 2px solid transparent; }
+.lmx .lmx-tab[aria-selected="true"] { color: inherit; border-bottom-color: var(--x-accent); }
+.lmx .lmx-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr) 260px; gap: 1.5em; align-items: start; }
+.lmx .lmx-scopes { display: flex; flex-direction: column; gap: 2px; }
+.lmx .lmx-scopes h4 { margin: 1em 0 .4em; font-size: .75em; letter-spacing: .12em; text-transform: uppercase; color: var(--x-muted); font-weight: 500; }
+.lmx .lmx-scope { text-align: left; background: none; border: 0; border-left: 2px solid transparent; color: inherit; padding: .55em .8em; font: inherit; cursor: pointer; display: flex; justify-content: space-between; gap: .5em; }
+.lmx .lmx-scope small { color: var(--x-muted); font-size: .75em; }
+.lmx .lmx-scope[aria-current="true"] { border-left-color: var(--x-accent); background: var(--x-raised); }
+.lmx .lmx-status { display: flex; flex-wrap: wrap; gap: .6em 1.2em; align-items: center; margin-bottom: 1em; color: var(--x-muted); font-size: .9em; }
+.lmx .lmx-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.lmx .lmx-card { border: 1px solid var(--x-line); background: var(--x-raised); }
+.lmx .lmx-card.is-off { opacity: .5; }
+.lmx .lmx-card.is-drag { border-color: var(--x-accent); }
+.lmx .lmx-row { display: flex; align-items: center; gap: .8em; padding: .3em .6em; min-height: 52px; }
+.lmx .lmx-handle { cursor: grab; color: var(--x-muted); padding: 0 .3em; user-select: none; }
+.lmx .lmx-n { color: var(--x-muted); font-size: .8em; width: 1.6em; }
+.lmx .lmx-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .15em; padding: .35em 0; }
+.lmx .lmx-name { display: flex; align-items: center; gap: .6em; }
+.lmx .lmx-chip { font-size: .7em; letter-spacing: .1em; text-transform: uppercase; border: 1px solid var(--x-line); padding: .15em .5em; }
+.lmx .lmx-sum { color: var(--x-muted); font-size: .85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lmx .lmx-btn { background: none; color: inherit; border: 1px solid var(--x-line); padding: .5em .9em; font: inherit; cursor: pointer; min-height: 40px; }
+.lmx .lmx-btn:hover { border-color: rgba(255,255,255,.4); }
+.lmx .lmx-btn--primary { background: var(--x-accent); color: #0b0b0b; border-color: var(--x-accent); }
+.lmx .lmx-btn--icon { min-width: 40px; padding: 0; }
+.lmx .lmx-form { border-top: 1px solid var(--x-line); padding: 1em 1em 1.2em 3.4em; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9em 1.6em; }
+.lmx .lmx-form h5 { grid-column: 1 / -1; margin: .4em 0 0; font-size: .72em; letter-spacing: .12em; text-transform: uppercase; color: var(--x-muted); font-weight: 500; }
+.lmx label.lmx-field { display: flex; flex-direction: column; gap: .35em; font-size: .8em; letter-spacing: .06em; text-transform: uppercase; color: var(--x-muted); }
+.lmx label.lmx-check { display: flex; align-items: center; gap: .6em; font-size: .9em; }
+.lmx input[type=text], .lmx input[type=number], .lmx select { background: rgba(0,0,0,.25); color: inherit; border: 1px solid var(--x-line); padding: .55em .6em; font: inherit; font-size: 1rem; text-transform: none; letter-spacing: 0; }
+.lmx .lmx-foot { grid-column: 1 / -1; font-size: .72em; color: var(--x-muted); }
+.lmx .lmx-palette { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.lmx .lmx-tile { text-align: left; background: var(--x-raised); border: 1px solid var(--x-line); color: inherit; padding: .7em; font: inherit; font-size: .85em; cursor: pointer; min-height: 60px; display: flex; flex-direction: column; justify-content: space-between; }
+.lmx .lmx-tile small { color: var(--x-muted); font-size: .8em; }
+.lmx .lmx-tile.is-bad { border-style: dashed; cursor: default; opacity: .7; }
+.lmx .lmx-actions { display: flex; flex-wrap: wrap; gap: .6em; margin-top: 1.2em; }
+.lmx .lmx-settings { max-width: 720px; display: flex; flex-direction: column; gap: 1.4em; }
+.lmx fieldset { border: 1px solid var(--x-line); padding: 1em 1.2em; display: flex; flex-direction: column; gap: .8em; }
+.lmx legend { padding: 0 .4em; color: var(--x-muted); font-size: .8em; letter-spacing: .1em; text-transform: uppercase; }
+.lmx .lmx-err { color: #ff8a65; font-size: .8em; }
+.lmx [hidden] { display: none !important; }
+@media (max-width: 980px) { .lmx .lmx-grid { grid-template-columns: 1fr; } }
+</style>
+    <div data-role="content">
+        <div class="content-primary lmx-wrap">
+            <h2>Lamella</h2>
+            <p class="lmx-sub">Layouts for Jellyfin Web. Users can hide and reorder sections for themselves; their changes follow your defaults.</p>
+
+            <div class="lmx-tabs" role="tablist">
+                <button class="lmx-tab" role="tab" type="button" data-tab="layouts" aria-selected="true">Layouts</button>
+                <button class="lmx-tab" role="tab" type="button" data-tab="settings" aria-selected="false">Settings</button>
+                <button class="lmx-tab" role="tab" type="button" data-tab="components" aria-selected="false">Components</button>
+            </div>
+
+            <section data-panel="layouts">
+                <div class="lmx-grid">
+                    <nav class="lmx-scopes" aria-label="Layout scope" data-ref="scopes"></nav>
+                    <div>
+                        <div class="lmx-status" data-ref="status"></div>
+                        <ol class="lmx-list" data-ref="list"></ol>
+                        <div class="lmx-actions">
+                            <button class="lmx-btn lmx-btn--primary" type="button" data-act="save">Save layout</button>
+                            <button class="lmx-btn" type="button" data-act="preview">Preview ↗</button>
+                            <button class="lmx-btn" type="button" data-act="reset">Reset to inherited</button>
+                        </div>
+                    </div>
+                    <aside>
+                        <h4 style="margin:0 0 .6em;font-size:.75em;letter-spacing:.12em;text-transform:uppercase;opacity:.6;font-weight:500">Add section</h4>
+                        <div class="lmx-palette" data-ref="palette"></div>
+                    </aside>
+                </div>
+            </section>
+
+            <section data-panel="settings" hidden>
+                <form class="lmx-settings" data-ref="settings">
+                    <fieldset>
+                        <legend>General</legend>
+                        <label class="lmx-check"><input type="checkbox" name="Enabled"> Enable Lamella</label>
+                        <label class="lmx-check"><input type="checkbox" name="EntryPoints"> Show Lamella buttons on native pages and in the header</label>
+                        <label class="lmx-field">Theme<select name="Theme"><option value="mono">Mono</option></select></label>
+                        <label class="lmx-field">Page cache (seconds)<input type="number" name="PageCacheSeconds" min="0" max="3600"></label>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Library links</legend>
+                        <p class="lmx-sub" style="margin:0">Open Lamella pages instead of native library pages for these types. Native pages stay reachable via "Classic view".</p>
+                        <div data-ref="links"></div>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Badges</legend>
+                        <label class="lmx-check"><input type="checkbox" name="BadgesEnabled"> Show badges on cards</label>
+                        <label class="lmx-check"><input type="checkbox" name="BadgeResolution"> Resolution</label>
+                        <label class="lmx-check"><input type="checkbox" name="BadgeHdr"> HDR / Dolby Vision</label>
+                        <label class="lmx-check"><input type="checkbox" name="BadgeAudio"> Audio format</label>
+                        <label class="lmx-check"><input type="checkbox" name="BadgeRating"> Community rating</label>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Hover preview</legend>
+                        <label class="lmx-check"><input type="checkbox" name="HoverEnabled"> Show previews on hover</label>
+                        <label class="lmx-field">Delay (ms)<input type="number" name="HoverDelayMs" min="100" max="3000"></label>
+                        <label class="lmx-check"><input type="checkbox" name="HoverLocalTrailers"> Play local trailers</label>
+                        <label class="lmx-check"><input type="checkbox" name="HoverRemoteTrailers"> Allow YouTube trailers (requests go to YouTube)</label>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Pause screen</legend>
+                        <label class="lmx-check"><input type="checkbox" name="PauseEnabled"> Show pause screen</label>
+                        <label class="lmx-field">Show after (ms)<input type="number" name="PauseDelayMs" min="0" max="30000"></label>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Development</legend>
+                        <label class="lmx-field">Client override folder<input type="text" name="ClientOverridePath" placeholder="Absolute path to a client folder"></label>
+                    </fieldset>
+                    <div class="lmx-actions"><button class="lmx-btn lmx-btn--primary" type="submit">Save settings</button></div>
+                </form>
+            </section>
+
+            <section data-panel="components" hidden>
+                <p class="lmx-sub">Custom components live in the server folder shown below. Each needs a <code>component.json</code>; invalid ones are listed with their errors and never load.</p>
+                <ol class="lmx-list" data-ref="components"></ol>
+            </section>
+        </div>
+    </div>
+</div>
+</body>
+</html>

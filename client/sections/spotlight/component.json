@@ -1,0 +1,14 @@
+{
+  "id": "spotlight",
+  "name": "Spotlight",
+  "description": "One featured item with its spec sheet.",
+  "kind": "contained",
+  "icon": "spotlight",
+  "fits": ["home", "movies", "tvshows", "music", "homevideos", "mixed"],
+  "data": { "sources": ["latest", "query"], "default": { "source": "latest", "limit": 1 } },
+  "props": {
+    "label": { "type": "text", "label": "Label", "default": "Newest" }
+  },
+  "variants": ["split", "wide"],
+  "entry": "index.js"
+}

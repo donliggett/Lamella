@@ -1,0 +1,8 @@
+{
+  "id": "badges",
+  "name": "Badges",
+  "description": "Resolution, HDR, audio and rating badges on every card, native or Lamella.",
+  "kind": "universal",
+  "icon": "badge",
+  "entry": "index.js"
+}

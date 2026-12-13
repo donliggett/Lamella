@@ -1,0 +1,15 @@
+{
+  "id": "genre-wall",
+  "name": "Genre wall",
+  "description": "A ruled grid of genres with title counts.",
+  "kind": "contained",
+  "icon": "genres",
+  "fits": ["home", "movies", "tvshows", "music", "books", "mixed"],
+  "data": { "sources": ["genres"], "default": { "source": "genres", "limit": 12 } },
+  "props": {
+    "title": { "type": "text", "label": "Title", "default": "Genres" },
+    "columns": { "type": "int", "label": "Columns", "default": 6, "min": 2, "max": 8 }
+  },
+  "variants": ["grid"],
+  "entry": "index.js"
+}

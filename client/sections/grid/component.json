@@ -1,0 +1,15 @@
+{
+  "id": "grid",
+  "name": "Grid",
+  "description": "A wrapping grid of cards.",
+  "kind": "contained",
+  "icon": "grid",
+  "fits": ["home", "movies", "tvshows", "music", "musicvideos", "books", "homevideos", "boxsets", "playlists", "mixed"],
+  "data": { "sources": ["latest", "query", "collections"], "default": { "source": "query", "sort": "SortName", "order": "asc", "limit": 48 } },
+  "props": {
+    "title": { "type": "text", "label": "Title", "default": "All" },
+    "density": { "type": "enum", "label": "Density", "options": ["airy", "dense"], "default": "airy" }
+  },
+  "variants": ["grid"],
+  "entry": "index.js"
+}

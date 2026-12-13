@@ -1,0 +1,13 @@
+# build output
+bin/
+obj/
+*.user
+.vs/
+.vscode/
+.idea/
+# packaging
+artifacts/
+*.zip
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,15 @@
+{
+  "id": "spec-shelf",
+  "name": "Spec shelf",
+  "description": "Posters with a spec line under each: year, score, format.",
+  "kind": "contained",
+  "icon": "shelf",
+  "fits": ["home", "movies", "tvshows", "mixed"],
+  "data": { "sources": ["query", "latest"], "default": { "source": "query", "sort": "CommunityRating", "order": "desc", "limit": 14 } },
+  "props": {
+    "title": { "type": "text", "label": "Title", "default": "Top rated" },
+    "density": { "type": "enum", "label": "Density", "options": ["airy", "dense"], "default": "dense" }
+  },
+  "variants": ["row", "grid"],
+  "entry": "index.js"
+}

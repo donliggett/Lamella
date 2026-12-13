@@ -1,0 +1,15 @@
+{
+  "id": "hero",
+  "name": "Hero",
+  "description": "Rotating full-width feature with backdrop, title and actions.",
+  "kind": "contained",
+  "icon": "hero",
+  "fits": ["home", "movies", "tvshows", "homevideos", "mixed"],
+  "data": { "sources": ["latest", "query", "resume"], "default": { "source": "latest", "limit": 8 } },
+  "props": {
+    "interval": { "type": "int", "label": "Seconds per slide", "default": 8, "min": 3, "max": 60 },
+    "showOverview": { "type": "bool", "label": "Show overview", "default": true }
+  },
+  "variants": ["normal", "tall", "compact"],
+  "entry": "index.js"
+}

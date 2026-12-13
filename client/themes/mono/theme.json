@@ -1,0 +1,11 @@
+{
+  "id": "mono",
+  "name": "Mono",
+  "description": "Near-black ground, one accent, monospace UI, hairline rules, halftone imagery.",
+  "treatments": {
+    "poster": { "type": "halftone", "cell": 5 },
+    "backdrop": { "type": "halftone", "cell": 7, "fade": 0.55 },
+    "still": { "type": "halftone", "cell": 5 },
+    "logo": { "type": "none" }
+  }
+}

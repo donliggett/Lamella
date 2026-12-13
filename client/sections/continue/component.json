@@ -1,0 +1,14 @@
+{
+  "id": "continue",
+  "name": "Continue watching",
+  "description": "In-progress items with time left; empty sections hide themselves.",
+  "kind": "contained",
+  "icon": "continue",
+  "fits": ["home", "movies", "tvshows", "homevideos", "mixed"],
+  "data": { "sources": ["resume"], "default": { "source": "resume", "limit": 12 } },
+  "props": {
+    "title": { "type": "text", "label": "Title", "default": "Continue watching" }
+  },
+  "variants": ["row"],
+  "entry": "index.js"
+}

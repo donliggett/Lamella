@@ -1,0 +1,8 @@
+{
+  "id": "entry",
+  "name": "Entry points",
+  "description": "Header button and 'Lamella view' links on native library pages; optional library-link redirect.",
+  "kind": "universal",
+  "icon": "mark",
+  "entry": "index.js"
+}
