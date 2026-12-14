@@ -455,9 +455,8 @@
 
 /* ---- universal: music player ---------------------------------------------- */
 
-html.lm-player-on .nowPlayingBar { display: none !important; }
+/* Hiding jellyfin-web's now-playing bar is in core/jf.js (CHROME_CSS). */
 html.lm-player-on .lm-root { padding-bottom: 120px; }
-html.lm-player-on .mainAnimatedPages { padding-bottom: 72px; }
 
 .lm-range { -webkit-appearance: none; appearance: none; height: 18px; background: transparent; cursor: pointer; margin: 0; }
 .lm-range::-webkit-slider-runnable-track { height: 3px; background: var(--lm-line-2); border-radius: 2px; }

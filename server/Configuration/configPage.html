@@ -41,6 +41,9 @@
 .lmx label.lmx-field { display: flex; flex-direction: column; gap: .35em; font-size: .8em; letter-spacing: .06em; text-transform: uppercase; color: var(--x-muted); }
 .lmx label.lmx-check { display: flex; align-items: center; gap: .6em; font-size: .9em; }
 .lmx input[type=text], .lmx input[type=number], .lmx select { background: rgba(0,0,0,.25); color: inherit; border: 1px solid var(--x-line); padding: .55em .6em; font: inherit; font-size: 1rem; text-transform: none; letter-spacing: 0; }
+/* The open dropdown list is drawn by the browser: dark scheme + solid option colours so its text stays readable. */
+.lmx select { color-scheme: dark; }
+.lmx select option { background: #1e1e1e; color: #fff; }
 .lmx .lmx-foot { grid-column: 1 / -1; font-size: .72em; color: var(--x-muted); }
 .lmx .lmx-palette { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .lmx .lmx-tile { text-align: left; background: var(--x-raised); border: 1px solid var(--x-line); color: inherit; padding: .7em; font: inherit; font-size: .85em; cursor: pointer; min-height: 60px; display: flex; flex-direction: column; justify-content: space-between; }
@@ -90,7 +93,7 @@
                         <legend>General</legend>
                         <label class="lmx-check"><input type="checkbox" name="Enabled"> Enable Lamella</label>
                         <label class="lmx-check"><input type="checkbox" name="EntryPoints"> Show the Lamella button in the header and "Lamella view" on native library pages</label>
-                        <label class="lmx-field">Theme<select name="Theme"><option value="mono">Mono</option><option value="editorial">Editorial</option><option value="cinematic">Cinematic</option></select></label>
+                        <label class="lmx-field">Theme<select name="Theme" data-ref="theme"></select></label>
                         <label class="lmx-field">Page cache (seconds)<input type="number" name="PageCacheSeconds" min="0" max="3600"></label>
                     </fieldset>
                     <fieldset>

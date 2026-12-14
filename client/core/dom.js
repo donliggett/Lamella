@@ -41,6 +41,7 @@ export function svg(markup) {
 export const icons = {
   play: '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg>',
   pause: '<svg viewBox="0 0 10 12" aria-hidden="true" fill="currentColor"><rect width="3" height="12"/><rect x="7" width="3" height="12"/></svg>',
+  stop: '<svg viewBox="0 0 12 12" aria-hidden="true" fill="currentColor"><rect width="12" height="12" rx="1"/></svg>',
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
   mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>',
   sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg>',

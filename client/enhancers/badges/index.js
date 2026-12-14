@@ -1,8 +1,9 @@
 // Badges: one batched request per screenful of cards. Works on native cards and Lamella cards
 // because both carry data-id / data-type (spec §4.1 shared contract).
 import { h } from '../../core/dom.js';
+import { NATIVE_CARD, NATIVE_CARD_MEDIA } from '../../core/jf.js';
 
-const CARD = '.card[data-id], .lm-card[data-id]';
+const CARD = `${NATIVE_CARD}, .lm-card[data-id]`;
 const TYPES = new Set(['Movie', 'Episode', 'Series', 'Video', 'MusicVideo']);
 
 export default {
@@ -63,7 +64,7 @@ export default {
       const el = h('div.lm-badges', { 'aria-hidden': 'true' },
         marks.map((m) => h('span.lm-badge', null, m)),
         rating ? h('span.lm-badge.lm-badge--rating', null, rating) : null);
-      const host = card.querySelector('.lm-card__media, .cardImageContainer, .cardScalable') || card;
+      const host = card.querySelector(`.lm-card__media, ${NATIVE_CARD_MEDIA}`) || card;
       host.append(el);
 
       // Lamella spec lines gain the format part ("2023 · 8.3" → "2023 · 8.3 · 4K HDR10").

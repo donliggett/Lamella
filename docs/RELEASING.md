@@ -22,7 +22,7 @@ Versions: tags and the changelog use three parts (`0.2.0`); Jellyfin uses four (
 
 ## Cutting a release
 
-1. Add a `## 0.2.0` section at the top of `CHANGELOG.md` and commit it to `main`.
+1. Add a `## 0.2.0` section at the top of `CHANGELOG.md`, set `<Version>` in `server/Lamella.csproj` to `0.2.0.0` (local builds use it; the workflow sets the version from the tag), and commit both to `main`.
 2. Tag that commit and push the tag.
 
 ### Windows (PowerShell)
@@ -66,7 +66,7 @@ Each manifest entry carries `targetAbi` (currently `12.4.0.0`, the minimum Jelly
 
 ## Moving the repository URL
 
-The repository URL is only where `manifest.json` is served from. To move it (for example to a subdomain of your own domain):
+The repository URL is only where `manifest.json` is served from. To move it (for example to a custom domain):
 
 1. Serve the same file at the new URL — e.g. enable GitHub Pages for this repo with a custom domain, so the workflow keeps updating it unchanged.
 2. Update `imageUrl` in `manifest.json` and the URL in the README and this document.

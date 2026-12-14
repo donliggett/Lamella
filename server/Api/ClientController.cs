@@ -11,19 +11,21 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Lamella.Api;
 
-/// <summary>Client delivery: assets, custom component files, and the per-user manifest.</summary>
+/// <summary>Client delivery: assets, custom component and theme files, and the per-user manifest.</summary>
 public sealed class ClientController : LamellaControllerBase
 {
     private readonly ClientAssets _assets;
     private readonly ComponentRegistry _registry;
+    private readonly ThemeRegistry _themes;
     private readonly IUserViewManager _views;
     private readonly ILibraryManager _library;
 
-    public ClientController(IUserManager users, ClientAssets assets, ComponentRegistry registry, IUserViewManager views, ILibraryManager library)
+    public ClientController(IUserManager users, ClientAssets assets, ComponentRegistry registry, ThemeRegistry themes, IUserViewManager views, ILibraryManager library)
         : base(users)
     {
         _assets = assets;
         _registry = registry;
+        _themes = themes;
         _views = views;
         _library = library;
     }
@@ -49,8 +51,17 @@ public sealed class ClientController : LamellaControllerBase
     [HttpGet("x/{id}/{**path}")]
     [AllowAnonymous]
     public IActionResult CustomFile([FromRoute] string id, [FromRoute] string path)
+        => ServeFromFolder(ComponentRegistry.CustomRoot, id, path);
+
+    /// <summary>Serves a file of an admin-installed custom theme.</summary>
+    [HttpGet("t/{id}/{**path}")]
+    [AllowAnonymous]
+    public IActionResult ThemeFile([FromRoute] string id, [FromRoute] string path)
+        => ServeFromFolder(ThemeRegistry.CustomRoot, id, path);
+
+    private IActionResult ServeFromFolder(string folder, string id, string path)
     {
-        var root = Path.GetFullPath(Path.Combine(ComponentRegistry.CustomRoot, id));
+        var root = Path.GetFullPath(Path.Combine(folder, id));
         var full = Path.GetFullPath(Path.Combine(root, path));
         if (id.Contains("..", StringComparison.Ordinal) || !full.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal)
             || !System.IO.File.Exists(full) || !ClientAssets.IsServable(full))
@@ -76,6 +87,7 @@ public sealed class ClientController : LamellaControllerBase
 
         var config = Plugin.Instance!.Configuration;
         var version = _assets.CurrentVersion;
+        var theme = _themes.Resolve(config.Theme);
 
         var libraries = _views.GetUserViews(new UserViewQuery { User = user })
             .Select(f => new
@@ -102,7 +114,7 @@ public sealed class ClientController : LamellaControllerBase
         return JsonOk(new
         {
             version,
-            theme = new { id = config.Theme, baseUrl = $"Lamella/c/{version}/themes/{config.Theme}/" },
+            theme = new { id = theme.Id, baseUrl = theme.BaseUrl },
             isAdmin = user.HasPermission(PermissionKind.IsAdministrator),
             entryPoints = config.EntryPoints,
             takeOver = new { home = config.TakeOverHome, libraries = config.TakeOverLibraries, details = config.TakeOverDetails, classicTypes = config.ClassicTypes },

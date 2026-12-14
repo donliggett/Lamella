@@ -1,6 +1,7 @@
-// Every jellyfin-web dependency lives in this file (spec §9): page events, the fallback page used
-// as a mount point, the header, and the ApiClient wait. A jellyfin-web change should be a one-file fix.
+// Lamella's host: boot, take-over, page mounting and enhancer loading. jellyfin-web's hooks it uses
+// (page events, the fallback page, the header, routes) come from core/jf.js.
 import { api, flags } from './api.js';
+import { whenSignedIn, onViewShow, currentPage, isFallbackPage, headerSlot, setHeaderTitle, parseNative, native } from './jf.js';
 import { player } from './player.js';
 import { h, icon } from './dom.js';
 import { setTreatments } from './images.js';
@@ -15,10 +16,10 @@ export const assetUrl = (path) => new URL(path, state.root).href;
 
 export async function boot(base) {
   state.root = new URL('../../../', base);
-  await waitForClient();
+  await whenSignedIn();
   await loadManifest();
 
-  document.addEventListener('viewshow', (e) => onView(e.target), true);
+  onViewShow(onView);
   window.addEventListener('hashchange', () => {
     if (takeOver()) return;
     // Same-page hash changes (e.g. switching library) don't always fire viewshow.
@@ -33,38 +34,10 @@ export async function boot(base) {
 
 // ---- take-over: when enabled, native Home and library pages open their Lamella layout -------
 
-/** Parses a jellyfin-web hash into a native page Lamella may take over, or null. */
-export function nativeTarget(hash) {
-  const [rawPath, query = ''] = (hash || '').replace(/^#\/?/, '').split('?');
-  const path = rawPath.replace(/\/$/, '');
-  const q = new URLSearchParams(query);
-  const classic = q.get('classic') === '1';
-
-  if (path === 'details' && q.get('id')) {
-    return { kind: 'details', id: q.get('id').replace(/-/g, ''), classic };
-  }
-
-  if (path === 'home' || path === '') {
-    const tab = q.get('tab');
-    return tab && tab !== '0' ? null : { kind: 'home', classic };
-  }
-
-  // Library landing pages only. Filtered lists (genre, studio, …) also carry parentId and must stay native.
-  const landing = { movies: 1, tv: 1, music: 1, homevideos: 1 };
-  if (landing[path] && q.get('topParentId')) {
-    return { kind: 'library', id: q.get('topParentId').replace(/-/g, ''), classic };
-  }
-  const listKeys = new Set(['parentId', 'serverId', 'collectionType', 'classic']);
-  if (path === 'list' && q.get('parentId') && [...q.keys()].every((k) => listKeys.has(k))) {
-    return { kind: 'library', id: q.get('parentId').replace(/-/g, ''), classic };
-  }
-  return null;
-}
-
 /** Redirects to the Lamella layout if this route is taken over. Returns true when it redirected. */
 function takeOver(fromView = false) {
   const rules = state.manifest?.takeOver;
-  const t = rules ? nativeTarget(location.hash) : null;
+  const t = rules ? parseNative(location.hash) : null;
   if (!t || t.classic) return false;
 
   if (t.kind === 'details' && rules.details) {
@@ -106,13 +79,7 @@ function enhancerContext(id) {
     player,
     onView: (fn) => viewListeners.add(fn),
     isLamellaRoute: () => location.hash.startsWith(ROUTE_PREFIX),
-    /** Where to put a header button: before the search link (modern layout) or into .headerRight (legacy). */
-    headerSlot() {
-      const search = document.querySelector('.MuiAppBar-root a[href^="#/search"]');
-      if (search) return { parent: search.parentElement, before: search };
-      const right = document.querySelector('.skinHeader .headerRight');
-      return right ? { parent: right, before: right.firstChild } : null;
-    }
+    headerSlot
   };
 }
 
@@ -126,7 +93,7 @@ async function loadManifest() {
     localStorage.setItem('lamella.takeOverHome', state.manifest.takeOver?.home ? '1' : '0');
   } catch { /* storage may be unavailable */ }
   state.registry = new Registry(state.manifest.components, assetUrl);
-  await loadTheme(state.manifest.theme);
+  await loadTheme(state.manifest.theme, state.manifest.version);
 
   for (const c of state.manifest.components.filter((x) => x.kind === 'universal')) {
     // 'entry' (header button, "Lamella view") follows the entryPoints setting.
@@ -138,11 +105,11 @@ async function loadManifest() {
   }
 }
 
-async function loadTheme(theme) {
+async function loadTheme(theme, version) {
   document.documentElement.classList.add('lm', `lm-theme-${theme.id}`);
   if (!document.querySelector('link[data-lamella-theme]')) {
-    // Structure first (core/base.css), then the theme's tokens and overrides.
-    const base = theme.baseUrl.replace(/themes\/[^/]+\/$/, 'core/base.css');
+    // Structure first (core/base.css), then the theme's tokens and overrides (built-in or custom folder).
+    const base = `Lamella/c/${version}/core/base.css`;
     document.head.append(
       h('link', { rel: 'stylesheet', href: assetUrl(base), 'data-lamella-base': '' }),
       h('link', { rel: 'stylesheet', href: assetUrl(theme.baseUrl + 'theme.css'), 'data-lamella-theme': theme.id }));
@@ -164,10 +131,10 @@ function onView(page) {
   }
   if (takeOver(true)) return;
   // A native page arriving late under a Lamella URL (after a redirect): wait for the fallback page.
-  if (location.hash.startsWith(ROUTE_PREFIX) && page.id !== 'fallbackPage') return;
+  if (location.hash.startsWith(ROUTE_PREFIX) && !isFallbackPage(page)) return;
   ungate();
 
-  if (location.hash.startsWith(ROUTE_PREFIX) && page.id === 'fallbackPage') {
+  if (location.hash.startsWith(ROUTE_PREFIX) && isFallbackPage(page)) {
     mountLamella(page);
   } else if (state.mounting && state.mounting.host !== page) {
     state.page?.unmount?.();
@@ -218,25 +185,8 @@ function parseRoute(hash) {
 }
 
 function setTitle(title) {
-  try { window.LibraryMenu?.setTitle?.(title); } catch { /* header API is optional */ }
+  setHeaderTitle(title);
   document.title = title;
-}
-
-function currentPage() {
-  return document.querySelector('.mainAnimatedPage:not(.hide)') || document.querySelector('.page:not(.hide)');
-}
-
-function waitForClient() {
-  return new Promise((resolve) => {
-    const ready = () => window.ApiClient && window.ApiClient.accessToken?.() && window.ApiClient.getCurrentUserId?.();
-    if (ready()) return resolve();
-    const timer = setInterval(() => {
-      if (ready()) {
-        clearInterval(timer);
-        resolve();
-      }
-    }, 300);
-  });
 }
 
 /** Route helpers shared with enhancers and the entry component. */
@@ -244,13 +194,9 @@ export const routes = {
   lamellaLibrary: (id) => `${ROUTE_PREFIX}library?id=${id}`,
   lamellaHome: () => `${ROUTE_PREFIX}home`,
   lamellaDetails: (id) => `${ROUTE_PREFIX}details?id=${id}`,
-  nativeDetails: (id) => `#/details?id=${id}&serverId=${api.serverId()}&classic=1`,
-  nativeHome: () => '#/home?classic=1',
-  nativeLibrary(id, collectionType) {
-    const page = { movies: 'movies', tvshows: 'tv', music: 'music', homevideos: 'homevideos', books: 'list', boxsets: 'list', playlists: 'list' }[collectionType] || 'list';
-    return page === 'list'
-      ? `#/list?parentId=${id}&classic=1`
-      : `#/${page}?topParentId=${id}&collectionType=${collectionType}&classic=1`;
-  },
+  nativeDetails: native.details,
+  nativeHome: native.home,
+  nativeLibrary: native.library,
+  nativeGenre: native.genre,
   icon
 };

@@ -7,6 +7,11 @@ import { imageAtom, imageUrl } from './images.js';
 import { routes } from './host.js';
 import { posterCard, landscapeCard, specList, metaLine, actions, sectionHeader, detailsHref } from '../molecules/card.js';
 
+const TYPE_NAMES = {
+  movies: 'Movies', tvshows: 'TV shows', music: 'Music', musicvideos: 'Music videos', books: 'Books',
+  homevideos: 'Home videos', boxsets: 'Collections', playlists: 'Playlists', mixed: 'Mixed'
+};
+
 /** Helpers every section receives, so custom components need no imports. */
 const kit = {
   h, icon, imageAtom, imageUrl, posterCard, landscapeCard, specList, metaLine, actions, sectionHeader,
@@ -35,7 +40,7 @@ export function mountPage(host, route, { registry, manifest, setTitle }) {
         location.replace(routes.nativeDetails(route.itemId));
         return;
       }
-      root.replaceChildren(h('div.lm-status', null, 'This page could not be loaded.'), h('a.lm-btn', { href: '#/home' }, 'Go home'));
+      root.replaceChildren(h('div.lm-status', null, 'This page could not be loaded.'), h('a.lm-btn', { href: routes.nativeHome() }, 'Go home'));
       console.warn('[Lamella] page failed', err);
       return;
     }
@@ -89,14 +94,26 @@ export function mountPage(host, route, { registry, manifest, setTitle }) {
 
   function topBar(page) {
     const lib = manifest.libraries.find((l) => l.id === page.libraryId);
-    const layoutLabel = page.layoutScope.replace(':', '/');
+    // Which layout this page uses — for admins, who edit layouts.
+    const meta = manifest.isAdmin
+      ? h('span.lm-topbar__meta', null, `Layout: ${layoutName(page.layoutScope)}${route.draft ? ' · draft preview' : ''}`)
+      : null;
     return h('div.lm-topbar', null,
       h('div.lm-topbar__title', null,
         h('h1', null, page.title),
-        h('span.lm-topbar__meta', null, `Layout ${layoutLabel}${route.draft ? ' · draft preview' : ''}`)),
+        meta),
       h('div.lm-topbar__actions', null,
         h('a.lm-link', { href: page.libraryId ? routes.nativeLibrary(page.libraryId, lib?.collectionType || page.collectionType) : routes.nativeHome() }, 'Classic view'),
         h('button.lm-btn', { type: 'button', onclick: arrange }, 'Arrange')));
+  }
+
+  /** Readable name for a layout scope: lib:<id>, type:<collectionType>, home or default:<key>. */
+  function layoutName(scope) {
+    const [kind, key] = scope.split(':');
+    if (kind === 'lib') return 'this library';
+    if (kind === 'type') return TYPE_NAMES[key] || key;
+    if (kind === 'home') return 'Home';
+    return 'default';
   }
 
   function itemBar(page) {

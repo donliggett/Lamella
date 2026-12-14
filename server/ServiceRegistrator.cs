@@ -24,6 +24,7 @@ public sealed class ServiceRegistrator : IPluginServiceRegistrator
         // Components, layouts, data.
         serviceCollection.AddMemoryCache();
         serviceCollection.AddSingleton<ComponentRegistry>();
+        serviceCollection.AddSingleton<ThemeRegistry>();
         serviceCollection.AddSingleton<JsonStore>();
         serviceCollection.AddSingleton<LayoutService>();
         serviceCollection.AddSingleton<OverrideService>();

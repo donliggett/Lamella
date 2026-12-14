@@ -11,7 +11,7 @@ public sealed class PluginConfiguration : BasePluginConfiguration
     /// <summary>Master switch. When false the loader is not injected.</summary>
     public bool Enabled { get; set; } = true;
 
-    /// <summary>Theme id (a folder under client/themes).</summary>
+    /// <summary>Theme id: a built-in theme (client/themes) or a custom one (configurations/Lamella/themes). Falls back to mono.</summary>
     public string Theme { get; set; } = "mono";
 
     /// <summary>Home opens the Lamella layout instead of the native home page.</summary>
@@ -26,8 +26,9 @@ public sealed class PluginConfiguration : BasePluginConfiguration
     /// <summary>
     /// Library types that keep their native page even when <see cref="TakeOverLibraries"/> is on
     /// (e.g. "books"). The native page is always reachable from "Classic view".
+    /// Music is native by default until Lamella has music library sections.
     /// </summary>
-    public string[] ClassicTypes { get; set; } = [];
+    public string[] ClassicTypes { get; set; } = ["music"];
 
     /// <summary>Show the Lamella header button, and "Lamella view" on native pages Lamella does not take over.</summary>
     public bool EntryPoints { get; set; } = true;

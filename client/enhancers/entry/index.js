@@ -1,7 +1,8 @@
 // Entry points: a header button to Lamella home, and a "Lamella view" button on native library and details pages
 // (those Lamella doesn't take over, or reached through "Classic view"). Taking over is done by the host.
 import { h, icon } from '../../core/dom.js';
-import { routes, nativeTarget } from '../../core/host.js';
+import { routes } from '../../core/host.js';
+import { parseNative } from '../../core/jf.js';
 import { detailTypes } from '../../core/api.js';
 
 export default {
@@ -10,7 +11,7 @@ export default {
 
     ctx.onView((page) => {
       addHeaderButton();
-      const t = nativeTarget(location.hash);
+      const t = parseNative(location.hash);
       if (page.querySelector(':scope > .lm-entry')) return;
       const add = (href) => page.append(h('a.lm-entry', { href }, icon('mark'), 'Lamella view'));
       if (t?.kind === 'library' && libs.has(t.id)) add(routes.lamellaLibrary(t.id));

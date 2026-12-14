@@ -2,10 +2,11 @@
 // Mouse/pen only — touch and TV layouts keep native behaviour.
 import { h, icon } from '../../core/dom.js';
 import { imageAtom } from '../../core/images.js';
-import { play } from '../../core/api.js';
+import { play, api } from '../../core/api.js';
+import { NATIVE_CARD } from '../../core/jf.js';
 import { detailsHref, specList } from '../../molecules/card.js';
 
-const CARD = '.card[data-id], .lm-card[data-id]';
+const CARD = `${NATIVE_CARD}, .lm-card[data-id]`;
 const TYPES = new Set(['Movie', 'Series', 'Episode', 'Video', 'MusicVideo']);
 const PLAYABLE = new Set(['mp4', 'm4v', 'webm', 'mov']);
 
@@ -113,7 +114,7 @@ export default {
     function trailerEl(t) {
       if (!t) return null;
       if (t.kind === 'local' && (t.container || '').toLowerCase().split(',').some((c) => PLAYABLE.has(c.trim()))) {
-        const src = ctx.api.url(`Videos/${t.id}/stream`, { static: 'true', api_key: window.ApiClient.accessToken() });
+        const src = ctx.api.url(`Videos/${t.id}/stream`, { static: 'true', api_key: api.token() });
         const v = h('video.lm-pop__video', { src, autoplay: true, playsinline: true, loop: true, preload: 'auto' });
         v.muted = muted;
         v.addEventListener('error', () => v.remove(), { once: true });

@@ -65,13 +65,16 @@ export default function LamellaEditor(view) {
     state.started = true;
     Dashboard.showLoadingMsg();
     try {
-      const [comps, folders, cfg] = await Promise.all([
+      const [comps, themes, folders, cfg] = await Promise.all([
         api('GET', 'Lamella/Components'),
+        api('GET', 'Lamella/Themes'),
         ApiClient.getJSON(ApiClient.getUrl('Library/VirtualFolders')),
         ApiClient.getPluginConfiguration(PLUGIN_ID)
       ]);
       state.components = comps.components;
       state.customRoot = comps.customRoot;
+      state.themes = themes.themes;
+      state.themesRoot = themes.customRoot;
       state.libraries = (folders || []).map((f) => ({ id: (f.ItemId || '').replace(/-/g, ''), name: f.Name, ct: (f.CollectionType || 'mixed').toLowerCase() }));
       state.config = cfg;
       drawScopes();
@@ -324,12 +327,25 @@ export default function LamellaEditor(view) {
         el('div.lmx-row', null,
           el('span.lmx-main', null,
             el('span.lmx-name', null, c.manifest.name || c.manifest.id, el('span.lmx-chip', null, c.manifest.kind), el('span.lmx-chip', null, c.origin)),
-            el('span.lmx-sum', null, c.valid ? (c.manifest.description || '') + ' — fits: ' + ((c.manifest.fits || []).join(', ') || 'everywhere') : c.errors.join(' · ')))))));
+            el('span.lmx-sum', null, c.valid ? (c.manifest.description || '') + ' — fits: ' + ((c.manifest.fits || []).join(', ') || 'everywhere') : c.errors.join(' · ')))))),
+      el('li', null, el('p.lmx-sub', null, 'Custom themes folder: ', el('code', null, state.themesRoot || '(unknown)'))),
+      ...state.themes.map((t) => el('li.lmx-card', null,
+        el('div.lmx-row', null,
+          el('span.lmx-main', null,
+            el('span.lmx-name', null, t.name, el('span.lmx-chip', null, 'theme'), el('span.lmx-chip', null, t.origin)),
+            el('span.lmx-sum', null, t.valid ? (t.description || '') : t.errors.join(' · ')))))));
   }
 
   // ---- settings tab ------------------------------------------------------------
 
   function fillSettings() {
+    // Theme choices come from the server: built-in themes plus valid custom ones.
+    const themes = state.themes.filter((t) => t.valid);
+    const current = state.config.Theme || 'mono';
+    const options = themes.map((t) => el('option', { value: t.id }, t.origin === 'custom' ? `${t.name} (custom)` : t.name));
+    if (!themes.some((t) => t.id === current)) options.push(el('option', { value: current }, `${current} (missing — Mono is used)`));
+    $('theme').replaceChildren(...options);
+
     const f = $('settings');
     for (const input of f.querySelectorAll('[name]')) {
       const v = state.config[input.name];

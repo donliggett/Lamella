@@ -7,7 +7,7 @@ Everything on a Lamella page is a component. Built-in components live in `client
 | Kind | Owns layout space | Receives | Example |
 |---|---|---|---|
 | `contained` | Yes — one section in a layout | Its section's items and settings | Hero, Row, Genre wall |
-| `universal` | No — attaches to existing elements | Settings and page events | Badges, Hover preview |
+| `universal` | No — attaches to existing elements, or overlays the app's chrome | Settings and page events | Badges, Hover preview, Music player |
 
 ## `component.json`
 
@@ -92,6 +92,7 @@ export default {
 | `item` | On details pages: the item (`page.item`), otherwise `null` |
 | `bus` | `emit(name, detail)`, `on(name, fn)`, `has(componentId)` — talk to other sections on the page (e.g. `bus.emit('filter', { genre })`) |
 | `route`, `refresh()` | The parsed route; re-render the page |
+| `routes` | Links: `lamellaHome()`, `lamellaLibrary(id)`, `lamellaDetails(id)`, and native pages that are never taken over: `nativeHome()`, `nativeLibrary(id, collectionType)`, `nativeDetails(id)`, `nativeGenre(genreId, libraryId)` |
 | `h(tag, attrs, ...children)` | Element helper; text is always inserted as text |
 | `icon(name)` | Built-in icons: `play`, `pause`, `info`, `mute`, `sound`, `drag`, `eye`, `eyeOff`, `mark` |
 | `imageAtom(item, { kind, type, maxWidth })` | Image with the theme's treatment for `kind` (`poster`, `backdrop`, `still`, `portrait`, `logo`) |
@@ -101,6 +102,8 @@ export default {
 | `play(id, { resume })`, `setFavorite(id, on)`, `setPlayed(id, on)` | Playback and user data |
 | `getOnce(path, params)` | De-duplicated GET for data several sections share |
 | `api` | `get/put/post/del(path, params, body)` against the server, authenticated |
+| `player` | The music player API (see [Player API](#player-api)) |
+| `whenVisible(el, fn)` | Runs `fn` once `el` scrolls into view |
 
 Cards you build should carry `data-id` and `data-type` (the molecules do) so universal components such as badges and hover previews attach to them.
 
@@ -142,4 +145,12 @@ Sections receive `ctx.player`, universal components `ctx.player`, and any other 
 
 ## Styling
 
-Use the theme's tokens (`var(--lm-ink)`, `var(--lm-accent)`, `var(--lm-line)`, `var(--lm-font-ui)` …) so a component follows whichever theme is active. Prefix your classes to avoid collisions (for example `.fl-` for `festival-laurels`).
+Built-in components are styled in `client/core/base.css`; a custom component ships its own stylesheet (`css` in the manifest). Either way, use the theme's tokens (`var(--lm-ink)`, `var(--lm-accent)`, `var(--lm-line)`, `var(--lm-font-ui)` …) so the component follows whichever theme is active — themes hold tokens, not component styles. Prefix your classes to avoid collisions (for example `.fl-` for `festival-laurels`).
+
+## Custom themes
+
+A theme is a folder with `theme.css` (font faces, tokens, a few overrides) and `theme.json` (`id`, `name`, `description`, `treatments`) — the format is described in [ARCHITECTURE.md §7](ARCHITECTURE.md#7-themes). Copy a built-in theme from `client/themes/` as a starting point.
+
+1. Find the folder in **Dashboard › Plugins › Lamella › Components** (it is `<plugins folder>/configurations/Lamella/themes`).
+2. Create `themes/<id>/` containing `theme.json` and `theme.css`, plus any fonts the theme uses (`.woff2`, referenced relative to `theme.css`).
+3. Reload the dashboard page. A valid theme appears in **Settings › General › Theme**; an invalid one is listed with its errors.

@@ -80,16 +80,19 @@ done
 
 ## Testing against a real server
 
-The plugin was verified against the official Jellyfin 12.4 Linux build with a small generated library. To reproduce:
-
 1. Download the server for your platform from `https://repo.jellyfin.org/files/server/` (12.x).
 2. Start it with throwaway folders, e.g. `jellyfin --datadir ./jf/data --cachedir ./jf/cache --webdir <server>/jellyfin-web`.
 3. Copy the DLL to `./jf/data/plugins/Lamella/`, restart, complete the setup wizard, add a library.
 4. Check:
    - `GET /web/` contains `data-lamella` (loader injected).
    - `GET /Lamella/Manifest` and `GET /Lamella/Page?scope=home` return JSON when authenticated.
-   - `GET /Lamella/Components` lists every built-in component as valid.
-   - In the browser: `#/lamella/home`, a library's Lamella view, badges on native cards, the hover preview, Arrange, and the pause screen during playback.
+   - `GET /Lamella/Components` lists every built-in component as valid, and `GET /Lamella/Themes` every built-in theme.
+   - In the browser:
+     - `#/lamella/home` and a library's Lamella page render; a music library opens natively, with "Lamella view" on it.
+     - A film's and a series' Lamella details page render; Play starts playback.
+     - Badges on native cards, the hover preview, Arrange, and the pause screen during video.
+     - Playing music shows Lamella's mini bar in place of Jellyfin's; now playing, queue and lyrics open from it.
+     - The dashboard editor saves and previews a layout; switching the theme in Settings applies after a reload.
 
 ## Release packaging
 

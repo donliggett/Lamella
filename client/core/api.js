@@ -1,6 +1,5 @@
-// Thin wrapper over jellyfin-web's ApiClient: URLs, auth header, JSON.
-
-const client = () => window.ApiClient;
+// Thin wrapper over jellyfin-web's ApiClient: URLs, auth header, JSON. The only module that calls ApiClient.
+import { apiClient as client, native } from './jf.js';
 
 export const api = {
   url(path, params) {
@@ -40,6 +39,8 @@ export const api = {
   post: (path, params, body) => api.request('POST', path, params, body),
 
   userId: () => client().getCurrentUserId(),
+  token: () => client().accessToken(),
+  appName: () => client().appName?.(),
   serverId: () => client().serverId(),
   deviceId: () => client().deviceId()
 };
@@ -68,7 +69,7 @@ export function detailsHref(id, type) {
 }
 
 /** The native details page (never taken over). */
-export const nativeDetailsHref = (id) => `#/details?id=${encodeURIComponent(id)}&serverId=${encodeURIComponent(api.serverId())}&classic=1`;
+export const nativeDetailsHref = native.details;
 
 /** Navigate to an item's details page. */
 export function openDetails(id, type) {

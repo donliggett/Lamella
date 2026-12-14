@@ -7,20 +7,22 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Lamella.Api;
 
-/// <summary>Admin: layouts per scope and the component registry (feeds the dashboard editor).</summary>
+/// <summary>Admin: layouts per scope, and the component and theme registries (feed the dashboard editor).</summary>
 [Authorize(Policy = AdminPolicy)]
 public sealed class LayoutsController : LamellaControllerBase
 {
     private readonly LayoutService _layouts;
     private readonly OverrideService _overrides;
     private readonly ComponentRegistry _registry;
+    private readonly ThemeRegistry _themes;
 
-    public LayoutsController(IUserManager users, LayoutService layouts, OverrideService overrides, ComponentRegistry registry)
+    public LayoutsController(IUserManager users, LayoutService layouts, OverrideService overrides, ComponentRegistry registry, ThemeRegistry themes)
         : base(users)
     {
         _layouts = layouts;
         _overrides = overrides;
         _registry = registry;
+        _themes = themes;
     }
 
     /// <summary>
@@ -114,6 +116,22 @@ public sealed class LayoutsController : LamellaControllerBase
             origin = c.Origin,
             valid = c.Valid,
             errors = c.Errors
+        })
+    });
+
+    /// <summary>Every theme, including invalid ones with their errors.</summary>
+    [HttpGet("Themes")]
+    public IActionResult Themes() => JsonOk(new
+    {
+        customRoot = ThemeRegistry.CustomRoot,
+        themes = _themes.All().Select(t => new
+        {
+            id = t.Id,
+            name = t.Name,
+            description = t.Description,
+            origin = t.Origin,
+            valid = t.Valid,
+            errors = t.Errors
         })
     });
 }

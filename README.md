@@ -8,9 +8,9 @@
 
 ---
 
-Lamella is a Jellyfin server plugin that turns library pages into **layouts of sections** — spotlight, spec shelf, genre wall, continue watching, collections and more — and adds **badges**, **hover previews** and a **pause screen** across Jellyfin Web.
+Lamella is a Jellyfin server plugin that turns library pages into **layouts of sections** — spotlight, spec shelf, genre wall, continue watching, collections and more — and adds **badges**, **hover previews**, a **pause screen** and a **music player** across Jellyfin Web.
 
-While it's enabled, Lamella takes over Home and library pages with its own layouts. It never modifies Jellyfin Web's files: Lamella pages live at their own routes, and each one has a "Classic view" link back to the native page.
+While it's enabled, Lamella takes over Home, library and details pages with its own layouts (music libraries stay native by default). It never modifies Jellyfin Web's files: Lamella pages live at their own routes, and each one has a "Classic view" link back to the native page.
 
 ## Features
 
@@ -24,7 +24,7 @@ While it's enabled, Lamella takes over Home and library pages with its own layou
   - **Pause screen** — position, time left, end time and what's playing.
   - **Music player** — a themed mini bar and full-screen now playing (queue, synced lyrics, instant mix, favorite, sleep timer) in place of Jellyfin's bar during music. Jellyfin's own player plays the audio, so casting, lock-screen controls and play counts keep working.
   - **Entry points** — a header button to Lamella home, and "Lamella view" on native library pages that aren't taken over.
-- **Themes.** A theme is tokens + a few overrides + image treatments, over one shared structure. Three ship: **Mono** (monospace, hairline rules, halftone), **Editorial** (serif display, warm black, vermilion) and **Cinematic** (condensed display, rounded cards, amber).
+- **Themes.** A theme is tokens + a few overrides + image treatments, over one shared structure. Three ship: **Mono** (monospace, hairline rules, halftone), **Editorial** (serif display, warm black, vermilion) and **Cinematic** (condensed display, rounded cards, amber). Custom themes dropped into the server's themes folder appear in the theme picker.
 - **Custom components.** Drop a folder with a `component.json` into the server's component folder and it appears in the editor's palette.
 - **Lean delivery.** One small module is injected into `index.html` in memory (no files are written to the web folder); everything else loads on demand from content-hashed, immutable URLs.
 
@@ -71,16 +71,16 @@ To uninstall, remove the plugin from **Dashboard › Plugins**, restart Jellyfin
 
 ## Using it
 
-- **Default behaviour:** Home, every library and details pages open their Lamella layout. Routes are `#/lamella/home`, `#/lamella/library?id=<libraryId>` and `#/lamella/details?id=<itemId>`. **Classic view** on any Lamella page opens the native page.
+- **Default behaviour:** Home, every library except music, and details pages open their Lamella layout. Routes are `#/lamella/home`, `#/lamella/library?id=<libraryId>` and `#/lamella/details?id=<itemId>`. **Classic view** on any Lamella page opens the native page.
 - **Arrange:** on any Lamella page, **Arrange** hides or reorders sections for you only. **Reset to default** returns to the admin layout.
 - **Edit layouts (admins):** **Dashboard › Plugins › Lamella › Layouts.** Pick a scope — Home, a library type, one library, or a details page kind. A library uses its own layout if it has one, otherwise its type's, otherwise the built-in default.
-- **Choose what Lamella takes over:** **Settings › Layouts** — Home, library pages, details pages, and library types to keep native (e.g. books).
-- **Theme (admins):** **Settings › General › Theme.**
+- **Choose what Lamella takes over:** **Settings › Layouts** — Home, library pages, details pages, and library types to keep native (music by default; e.g. books).
+- **Theme (admins):** **Settings › General › Theme.** Custom themes go in `<plugins folder>/configurations/Lamella/themes/<id>/` — see [Components › Custom themes](docs/COMPONENTS.md#custom-themes).
 
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md) — layers, components, layouts, data flow, themes and decisions.
-- [Components](docs/COMPONENTS.md) — the manifest format and how to write a custom component.
+- [Components](docs/COMPONENTS.md) — the manifest format, custom components and custom themes.
 - [Build](docs/BUILD.md) — building, testing and live-editing the client.
 - [Releasing](docs/RELEASING.md) — cutting a release and how the plugin repository works.
 - [Changelog](CHANGELOG.md)

@@ -6,6 +6,7 @@
 //   - position and paused come straight from jellyfin-web's audio element, which is exact.
 // Nothing in jellyfin-web is patched. Sections get this as ctx.player; other scripts as window.Lamella.player.
 import { api } from './api.js';
+import { isAudioPlayer } from './jf.js';
 
 const TICKS = 10000; // per millisecond
 const listeners = new Set();
@@ -192,7 +193,7 @@ export const player = {
 /** This browser's jellyfin-web session (the one that plays and accepts remote commands). */
 function pickSession(sessions) {
   if (!Array.isArray(sessions)) return null;
-  const app = window.ApiClient?.appName?.();
+  const app = api.appName();
   return sessions.find((s) => s.SupportsRemoteControl && (!app || s.Client === app))
     || sessions.find((s) => s.SupportsRemoteControl)
     || null;
@@ -304,7 +305,7 @@ function start() {
 }
 
 function isOurs(el) {
-  return el instanceof HTMLAudioElement && el.classList.contains('mediaPlayerAudio');
+  return isAudioPlayer(el);
 }
 
 function onMedia(e) {

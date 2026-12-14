@@ -3,6 +3,7 @@
 import { h, icon } from '../../core/dom.js';
 import { imageAtom } from '../../core/images.js';
 import { specList } from '../../molecules/card.js';
+import { isVideoPlayer } from '../../core/jf.js';
 
 const fmt = (ticks) => {
   const s = Math.max(0, Math.floor(ticks / 1e7));
@@ -20,7 +21,7 @@ export default {
 
     document.addEventListener('pause', (e) => {
       const video = e.target;
-      if (!(video instanceof HTMLVideoElement) || !video.classList.contains('htmlvideoplayer')) return;
+      if (!isVideoPlayer(video)) return;
       clearTimeout(timer);
       timer = setTimeout(() => { if (video.paused && !video.ended) show(video); }, delay);
     }, true);

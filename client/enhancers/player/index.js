@@ -38,7 +38,8 @@ function miniBar() {
       h('button.lm-mini__track', { type: 'button', 'aria-label': 'Open now playing', onclick: openNowPlaying }, art,
         h('span.lm-mini__text', null, title, artist)),
       h('div.lm-mini__controls', null,
-        iconBtn('prev', 'Previous', () => player.previous()), playBtn, iconBtn('next', 'Next', () => player.next())),
+        iconBtn('prev', 'Previous', () => player.previous()), playBtn, iconBtn('next', 'Next', () => player.next()),
+        iconBtn('stop', 'Stop', () => player.stop())),
       h('div.lm-mini__side', null, time, fav, h('span.lm-mini__sleepwrap', null, sleepBtn, sleepLeft), vol,
         iconBtn('expand', 'Open now playing', openNowPlaying))));
 
