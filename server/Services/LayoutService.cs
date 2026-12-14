@@ -16,9 +16,13 @@ public sealed class LayoutService
         _store = store;
     }
 
-    /// <summary>Validates a scope string: home, type:&lt;type&gt; or lib:&lt;guid&gt;.</summary>
+    /// <summary>Item kinds that have a Lamella details page.</summary>
+    public static readonly string[] DetailKinds = ["movie", "series", "season", "episode", "boxset", "video"];
+
+    /// <summary>Validates a scope string: home, type:&lt;type&gt;, lib:&lt;guid&gt; or details:&lt;kind&gt;.</summary>
     public static bool IsValidScope(string scope)
         => scope == "home"
+           || (scope.StartsWith("details:", StringComparison.Ordinal) && DetailKinds.Contains(scope[8..]))
            || (scope.StartsWith("type:", StringComparison.Ordinal) && scope.Length > 5 && scope[5..].All(char.IsAsciiLetterLower))
            || (scope.StartsWith("lib:", StringComparison.Ordinal) && Guid.TryParse(scope[4..], out _));
 
@@ -66,7 +70,7 @@ public sealed class LayoutService
             }
         }
 
-        var key = pageScope == "home" ? "home" : collectionType ?? "mixed";
+        var key = pageScope == "home" || pageScope.StartsWith("details:", StringComparison.Ordinal) ? pageScope : collectionType ?? "mixed";
         return (Default(key), "default:" + key);
     }
 
@@ -76,9 +80,42 @@ public sealed class LayoutService
         var s = new List<SectionInstance>();
         switch (key)
         {
+            case "details:movie":
+                s.Add(Sec("hero", "details-hero"));
+                s.Add(Sec("info", "details-info"));
+                s.Add(Sec("cast", "cast", P(("title", "Cast"))));
+                s.Add(Sec("similar", "row", P(("title", "More like this")), new DataSpec { Source = "similar", Limit = 16 }));
+                break;
+            case "details:series":
+                s.Add(Sec("hero", "details-hero"));
+                s.Add(Sec("episodes", "episodes", P(("title", "Episodes"))));
+                s.Add(Sec("info", "details-info"));
+                s.Add(Sec("cast", "cast", P(("title", "Cast"))));
+                s.Add(Sec("similar", "row", P(("title", "More like this")), new DataSpec { Source = "similar", Limit = 16 }));
+                break;
+            case "details:season":
+                s.Add(Sec("hero", "details-hero"));
+                s.Add(Sec("episodes", "episodes", P(("title", "Episodes"))));
+                s.Add(Sec("cast", "cast", P(("title", "Cast"))));
+                break;
+            case "details:episode":
+                s.Add(Sec("hero", "details-hero"));
+                s.Add(Sec("info", "details-info"));
+                s.Add(Sec("episodes", "episodes", P(("title", "This season"))));
+                s.Add(Sec("cast", "cast", P(("title", "Cast"))));
+                break;
+            case "details:boxset":
+                s.Add(Sec("hero", "details-hero"));
+                s.Add(Sec("items", "grid", P(("title", "In this collection")), new DataSpec { Source = "children", Limit = 100 }));
+                break;
+            case "details:video":
+                s.Add(Sec("hero", "details-hero"));
+                s.Add(Sec("info", "details-info"));
+                break;
             case "home":
                 s.Add(Sec("hero", "hero", null, new DataSpec { Source = "latest", Limit = 8 }));
                 s.Add(Sec("continue", "continue", P(("title", "Continue watching"))));
+                s.Add(Sec("nextup", "next-up", P(("title", "Next up"))));
                 s.Add(Sec("latest", "row", P(("title", "Recently added")), new DataSpec { Source = "latest", Limit = 16 }));
                 s.Add(Sec("top", "spec-shelf", P(("title", "Top rated"))));
                 s.Add(Sec("unseen", "row", P(("title", "Haven't seen yet")), new DataSpec { Source = "query", Sort = "Random", Unplayed = true, ItemTypes = ["Movie"], Limit = 16 }));
@@ -87,16 +124,20 @@ public sealed class LayoutService
                 s.Add(Sec("spotlight", "spotlight", null, new DataSpec { Source = "latest", Limit = 1 }));
                 s.Add(Sec("continue", "continue", P(("title", "Continue watching"))));
                 s.Add(Sec("top", "spec-shelf", P(("title", "Top rated"))));
+                s.Add(Sec("ranked", "ranked", P(("title", "Top 10 in your library"))));
                 s.Add(Sec("genres", "genre-wall", P(("title", "Genres"))));
+                s.Add(Sec("decades", "decades", P(("title", "By decade"))));
                 s.Add(Sec("collections", "collections", P(("title", "Collections"))));
-                s.Add(Sec("all", "grid", P(("title", "All films")), new DataSpec { Source = "query", Sort = "SortName", Order = "asc", Limit = 60 }));
+                s.Add(Sec("all", "browse", P(("title", "All films"))));
                 break;
             case "tvshows":
                 s.Add(Sec("hero", "hero", null, new DataSpec { Source = "latest", Limit = 6 }));
-                s.Add(Sec("continue", "continue", P(("title", "Continue watching"))));
+                s.Add(Sec("nextup", "next-up", P(("title", "Next up"))));
                 s.Add(Sec("latest", "row", P(("title", "Recently added")), new DataSpec { Source = "latest", Limit = 16 }));
                 s.Add(Sec("top", "spec-shelf", P(("title", "Top rated"))));
+                s.Add(Sec("networks", "studios", P(("title", "Networks"))));
                 s.Add(Sec("genres", "genre-wall", P(("title", "Genres"))));
+                s.Add(Sec("all", "browse", P(("title", "All series"))));
                 break;
             case "music":
                 s.Add(Sec("latest", "grid", P(("title", "Recently added")), new DataSpec { Source = "latest", Limit = 24 }));
@@ -105,11 +146,11 @@ public sealed class LayoutService
                 break;
             default:
                 s.Add(Sec("latest", "row", P(("title", "Recently added")), new DataSpec { Source = "latest", Limit = 16 }));
-                s.Add(Sec("all", "grid", P(("title", "All")), new DataSpec { Source = "query", Sort = "SortName", Order = "asc", Limit = 60 }));
+                s.Add(Sec("all", "browse", P(("title", "All"))));
                 break;
         }
 
-        return new Layout { Scope = key == "home" ? "home" : "type:" + key, Sections = s };
+        return new Layout { Scope = key == "home" || key.StartsWith("details:", StringComparison.Ordinal) ? key : "type:" + key, Sections = s };
     }
 
     /// <summary>Applies a user's diff: reorders and marks hidden sections. Unknown ids are ignored.</summary>

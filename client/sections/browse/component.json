@@ -1,0 +1,18 @@
+{
+  "id": "browse",
+  "name": "Browse",
+  "description": "The whole library: sort, filters, A–Z and endless scrolling. Genre, studio and decade sections filter it.",
+  "kind": "contained",
+  "icon": "grid",
+  "fits": ["movies", "tvshows", "musicvideos", "books", "homevideos", "boxsets", "mixed"],
+  "data": { "sources": ["none"], "default": { "source": "none" } },
+  "props": {
+    "title": { "type": "text", "label": "Title", "default": "All" },
+    "sort": { "type": "enum", "label": "Default sort", "options": ["SortName", "DateCreated", "ProductionYear", "CommunityRating", "Runtime", "Random"], "default": "SortName" },
+    "density": { "type": "enum", "label": "Density", "options": ["airy", "dense"], "default": "airy" },
+    "alphabet": { "type": "bool", "label": "Show A–Z", "default": true },
+    "pageSize": { "type": "int", "label": "Items per load", "default": 60, "min": 24, "max": 100 }
+  },
+  "variants": ["grid"],
+  "entry": "index.js"
+}

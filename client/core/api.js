@@ -49,10 +49,29 @@ export function getOnce(path, params) {
   return inflight.get(key);
 }
 
-/** Navigate to an item's native details page. */
-export function openDetails(id) {
-  location.hash = `#/details?id=${encodeURIComponent(id)}&serverId=${encodeURIComponent(api.serverId())}`;
+/** Settings the host fills in from the manifest. */
+export const flags = { details: false };
+
+/** Item types that have a Lamella details page. */
+export const detailTypes = new Set(['Movie', 'Series', 'Season', 'Episode', 'BoxSet', 'Video']);
+
+/** Details link: Lamella's page when it takes over details, else the native one. */
+export function detailsHref(id, type) {
+  if (flags.details && (!type || detailTypes.has(type))) return `#/lamella/details?id=${encodeURIComponent(id)}`;
+  return nativeDetailsHref(id);
 }
+
+/** The native details page (never taken over). */
+export const nativeDetailsHref = (id) => `#/details?id=${encodeURIComponent(id)}&serverId=${encodeURIComponent(api.serverId())}&classic=1`;
+
+/** Navigate to an item's details page. */
+export function openDetails(id, type) {
+  location.hash = detailsHref(id, type);
+}
+
+/** Favorite / played toggles (Jellyfin's own endpoints). */
+export const setFavorite = (id, on) => (on ? api.post : api.del)(`UserFavoriteItems/${id}`, { userId: api.userId() });
+export const setPlayed = (id, on) => (on ? api.post : api.del)(`UserPlayedItems/${id}`, { userId: api.userId() });
 
 /**
  * Start playback in this browser. Jellyfin-web has no public playback API, so ask the server to
@@ -63,7 +82,12 @@ export async function play(id, { resume = true } = {}) {
     const sessions = await api.get('Sessions', { deviceId: api.deviceId() });
     const own = Array.isArray(sessions) ? sessions.find((s) => s.SupportsRemoteControl) || sessions[0] : null;
     if (!own) throw new Error('no session');
-    await api.post(`Sessions/${own.Id}/Playing`, { playCommand: 'PlayNow', itemIds: id, ...(resume ? {} : { startPositionTicks: 0 }) });
+    let ticks = 0;
+    if (resume) {
+      const item = await api.get(`Items/${id}`, { userId: api.userId() }).catch(() => null);
+      ticks = item?.UserData?.PlaybackPositionTicks || 0;
+    }
+    await api.post(`Sessions/${own.Id}/Playing`, { playCommand: 'PlayNow', itemIds: id, startPositionTicks: ticks });
   } catch {
     openDetails(id);
   }

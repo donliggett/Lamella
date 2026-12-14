@@ -1,0 +1,14 @@
+{
+  "id": "studios",
+  "name": "Studios",
+  "description": "Studios or networks with title counts; filters Browse when it's on the page.",
+  "kind": "contained",
+  "icon": "genres",
+  "fits": ["movies", "tvshows", "musicvideos", "mixed"],
+  "data": { "sources": ["studios"], "default": { "source": "studios", "limit": 12 } },
+  "props": {
+    "title": { "type": "text", "label": "Title", "default": "Studios" }
+  },
+  "variants": ["tiles"],
+  "entry": "index.js"
+}

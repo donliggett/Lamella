@@ -20,6 +20,9 @@ public sealed class PluginConfiguration : BasePluginConfiguration
     /// <summary>Library pages open the Lamella layout instead of the native page.</summary>
     public bool TakeOverLibraries { get; set; } = true;
 
+    /// <summary>Open Lamella details pages for films, series, seasons, episodes and collections.</summary>
+    public bool TakeOverDetails { get; set; } = true;
+
     /// <summary>
     /// Library types that keep their native page even when <see cref="TakeOverLibraries"/> is on
     /// (e.g. "books"). The native page is always reachable from "Classic view".

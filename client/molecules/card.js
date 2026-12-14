@@ -1,9 +1,9 @@
 // Molecules shared by sections: cards, spec lists, meta lines, section headers.
-import { api, play } from '../core/api.js';
+import { play, detailsHref } from '../core/api.js';
 import { h, icon } from '../core/dom.js';
 import { imageAtom } from '../core/images.js';
 
-export const detailsHref = (id) => `#/details?id=${encodeURIComponent(id)}&serverId=${encodeURIComponent(api.serverId())}`;
+export { detailsHref };
 
 const typeLabel = { Movie: 'Film', Series: 'Series', Episode: 'Episode', MusicAlbum: 'Album', BoxSet: 'Collection' };
 
@@ -37,7 +37,7 @@ export function sectionHeader({ title, aside }) {
 
 /** Poster card (2:3). Carries data-id/data-type so universal components (badges, hover) attach. */
 export function posterCard(item, { spec = false, kind = 'poster' } = {}) {
-  return h('a.lm-card.lm-card--poster', { href: detailsHref(item.id), dataset: { id: item.id, type: item.type }, title: item.name },
+  return h('a.lm-card.lm-card--poster', { href: detailsHref(item.id, item.type), dataset: { id: item.id, type: item.type }, title: item.name },
     h('div.lm-card__media', null, imageAtom(item, { kind, maxWidth: 360, alt: '' }), progressBar(item)),
     h('span.lm-card__title', null, item.name),
     spec ? h('span.lm-card__spec', null, specText(item)) : h('span.lm-card__sub', null, item.year ? String(item.year) : typeLabel[item.type] || ''));
@@ -48,7 +48,7 @@ export function landscapeCard(item) {
   const left = item.progress != null && item.runtimeMinutes
     ? `${Math.max(1, Math.round(item.runtimeMinutes * (1 - item.progress)))} min left`
     : item.subtitle || (item.year ? String(item.year) : '');
-  return h('a.lm-card.lm-card--landscape', { href: detailsHref(item.id), dataset: { id: item.id, type: item.type }, title: item.name },
+  return h('a.lm-card.lm-card--landscape', { href: detailsHref(item.id, item.type), dataset: { id: item.id, type: item.type }, title: item.name },
     h('div.lm-card__media', null,
       imageAtom(item, { kind: 'still', type: item.imageTags?.Thumb ? 'Thumb' : 'Backdrop', maxWidth: 560 }),
       progressBar(item),
@@ -72,5 +72,5 @@ function progressBar(item) {
 export function actions(item, { info = true } = {}) {
   return h('div.lm-actions', null,
     h('button.lm-btn.lm-btn--primary', { type: 'button', onclick: () => play(item.id) }, icon('play'), 'Play'),
-    info ? h('a.lm-btn', { href: detailsHref(item.id) }, 'Info ↗') : null);
+    info ? h('a.lm-btn', { href: detailsHref(item.id, item.type) }, 'Info') : null);
 }

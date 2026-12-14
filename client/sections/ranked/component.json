@@ -1,0 +1,14 @@
+{
+  "id": "ranked",
+  "name": "Ranked",
+  "description": "A top-ten row with large rank numerals.",
+  "kind": "contained",
+  "icon": "row",
+  "fits": ["home", "movies", "tvshows", "musicvideos", "books", "homevideos", "mixed"],
+  "data": { "sources": ["query", "latest"], "default": { "source": "query", "sort": "CommunityRating", "limit": 10 } },
+  "props": {
+    "title": { "type": "text", "label": "Title", "default": "Top 10" }
+  },
+  "variants": ["row"],
+  "entry": "index.js"
+}

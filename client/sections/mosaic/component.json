@@ -1,0 +1,16 @@
+{
+  "id": "mosaic",
+  "name": "Mosaic",
+  "description": "A full-width wall of posters behind a headline — a visual break between sections.",
+  "kind": "contained",
+  "icon": "hero",
+  "fits": ["home", "movies", "tvshows", "music", "musicvideos", "books", "homevideos", "boxsets", "mixed"],
+  "data": { "sources": ["latest", "query", "collections"], "default": { "source": "query", "sort": "Random", "limit": 30 } },
+  "props": {
+    "eyebrow": { "type": "text", "label": "Eyebrow", "default": "The collection" },
+    "title": { "type": "text", "label": "Headline", "default": "Something for tonight" },
+    "text": { "type": "text", "label": "Text", "default": "" }
+  },
+  "variants": ["wall"],
+  "entry": "index.js"
+}

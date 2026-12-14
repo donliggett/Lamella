@@ -4,11 +4,12 @@ import { boot } from './core/host.js';
 
 // When Lamella takes over Home, hide the native home until the redirect happens, so it doesn't
 // flash. The flag is remembered from the last manifest; the host clears the gate (with a safety timeout).
+// The same gate hides a native details page while the host redirects it to Lamella's.
+const gate = document.createElement('style');
+gate.textContent = 'html.lm-gate #indexPage,html.lm-gate #itemDetailPage{visibility:hidden!important}';
+document.head.append(gate);
 try {
   if (localStorage.getItem('lamella.takeOverHome') === '1') {
-    const style = document.createElement('style');
-    style.textContent = 'html.lm-gate #indexPage{visibility:hidden!important}';
-    document.head.append(style);
     document.documentElement.classList.add('lm-gate');
     setTimeout(() => document.documentElement.classList.remove('lm-gate'), 4000);
   }

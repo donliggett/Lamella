@@ -1,0 +1,12 @@
+{
+  "id": "cinematic",
+  "name": "Cinematic",
+  "description": "Deep blue-black, Bebas Neue display, rounded cards with depth, an amber accent. Full-colour imagery.",
+  "treatments": {
+    "poster": { "type": "none" },
+    "backdrop": { "type": "none" },
+    "still": { "type": "none" },
+    "portrait": { "type": "none" },
+    "logo": { "type": "none" }
+  }
+}

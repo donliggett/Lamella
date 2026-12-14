@@ -1,12 +1,16 @@
 // Lamella page view: fetches a whole page (layout + data) once and mounts each section's component.
-import { api, play, openDetails } from './api.js';
+// Home and library pages get a title bar; details pages (item:<id>) get a slim bar over their hero.
+import { api, play, openDetails, setFavorite, setPlayed, nativeDetailsHref, getOnce } from './api.js';
 import { h, icon, whenVisible } from './dom.js';
 import { imageAtom, imageUrl } from './images.js';
 import { routes } from './host.js';
 import { posterCard, landscapeCard, specList, metaLine, actions, sectionHeader, detailsHref } from '../molecules/card.js';
 
 /** Helpers every section receives, so custom components need no imports. */
-const kit = { h, icon, imageAtom, imageUrl, posterCard, landscapeCard, specList, metaLine, actions, sectionHeader, detailsHref, api, play, openDetails, whenVisible };
+const kit = {
+  h, icon, imageAtom, imageUrl, posterCard, landscapeCard, specList, metaLine, actions, sectionHeader,
+  detailsHref, nativeDetailsHref, api, getOnce, play, openDetails, setFavorite, setPlayed, whenVisible, routes
+};
 
 export function mountPage(host, route, { registry, manifest, setTitle }) {
   const root = h('div.lm-root.lm-page');
@@ -25,6 +29,11 @@ export function mountPage(host, route, { registry, manifest, setTitle }) {
       page = await api.get('Lamella/Page', { scope: route.scope, ...(route.draft ? { draft: 'true' } : {}) });
     } catch (err) {
       if (disposed) return;
+      // Items without a Lamella details page (people, albums, …) open natively.
+      if (route.itemId && /→ 404/.test(String(err))) {
+        location.replace(routes.nativeDetails(route.itemId));
+        return;
+      }
       root.replaceChildren(h('div.lm-status', null, 'This page could not be loaded.'), h('a.lm-btn', { href: '#/home' }, 'Go home'));
       console.warn('[Lamella] page failed', err);
       return;
@@ -35,12 +44,25 @@ export function mountPage(host, route, { registry, manifest, setTitle }) {
 
     const visible = page.sections.filter((s) => !s.hidden);
     const body = h('div.lm-sections');
-    root.replaceChildren(topBar(page), body);
+    root.classList.toggle('lm-page--item', !!page.item);
+    if (page.item) root.dataset.kind = page.item.kind;
+    root.replaceChildren(page.item ? itemBar(page) : topBar(page), body);
+
+    // Sections talk through the page root: e.g. a genre wall filters the browse section.
+    const bus = {
+      emit: (name, detail) => root.dispatchEvent(new CustomEvent(`lm:${name}`, { detail })),
+      on: (name, fn) => {
+        const handler = (e) => fn(e.detail);
+        root.addEventListener(`lm:${name}`, handler);
+        cleanups.push(() => root.removeEventListener(`lm:${name}`, handler));
+      },
+      has: (component) => visible.some((s) => s.component === component)
+    };
 
     visible.forEach((section, i) => {
       const frame = h('section.lm-section', { class: `lm-section--${section.component}`, dataset: { sectionId: section.id } });
       body.append(frame);
-      mountSection(frame, section, i + 1, page);
+      mountSection(frame, section, i + 1, page, bus);
     });
 
     if (!visible.length) {
@@ -48,11 +70,14 @@ export function mountPage(host, route, { registry, manifest, setTitle }) {
     }
   }
 
-  async function mountSection(frame, section, index, page) {
+  async function mountSection(frame, section, index, page, bus) {
     try {
       const mod = await registry.load(section.component);
       if (disposed) return;
-      const ctx = { ...kit, section, items: section.items, props: section.props || {}, variant: section.variant, index, page };
+      const ctx = {
+        ...kit, section, items: section.items, props: section.props || {}, variant: section.variant,
+        index, page, item: page.item || null, route, bus, refresh: render
+      };
       const dispose = mod.default.mount(frame, ctx);
       if (typeof dispose === 'function') cleanups.push(dispose);
     } catch (err) {
@@ -69,8 +94,19 @@ export function mountPage(host, route, { registry, manifest, setTitle }) {
         h('h1', null, page.title),
         h('span.lm-topbar__meta', null, `Layout ${layoutLabel}${route.draft ? ' · draft preview' : ''}`)),
       h('div.lm-topbar__actions', null,
-        h('a.lm-link', { href: page.libraryId ? routes.nativeLibrary(page.libraryId, lib?.collectionType || page.collectionType) : routes.nativeHome() }, 'Classic view ↗'),
+        h('a.lm-link', { href: page.libraryId ? routes.nativeLibrary(page.libraryId, lib?.collectionType || page.collectionType) : routes.nativeHome() }, 'Classic view'),
         h('button.lm-btn', { type: 'button', onclick: arrange }, 'Arrange')));
+  }
+
+  function itemBar(page) {
+    const it = page.item;
+    const up = it.seriesId && it.kind !== 'series'
+      ? h('a.lm-link', { href: detailsHref(it.seriesId, 'Series') }, `← ${it.seriesName || 'Series'}`)
+      : h('a.lm-link', { href: '#', onclick: (e) => { e.preventDefault(); history.back(); } }, '← Back');
+    return h('div.lm-itembar', null, up, h('span.lm-spacer'),
+      route.draft ? h('span.lm-topbar__meta', null, 'Draft preview') : null,
+      h('a.lm-link', { href: routes.nativeDetails(it.card.id) }, 'Classic view'),
+      h('button.lm-btn.lm-btn--quiet', { type: 'button', onclick: arrange }, 'Arrange'));
   }
 
   async function arrange() {

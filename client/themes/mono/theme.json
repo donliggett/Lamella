@@ -6,6 +6,7 @@
     "poster": { "type": "halftone", "cell": 5 },
     "backdrop": { "type": "halftone", "cell": 7, "fade": 0.55 },
     "still": { "type": "halftone", "cell": 5 },
+    "portrait": { "type": "halftone", "cell": 4 },
     "logo": { "type": "none" }
   }
 }

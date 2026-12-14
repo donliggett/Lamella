@@ -14,7 +14,8 @@ While it's enabled, Lamella takes over Home and library pages with its own layou
 
 ## Features
 
-- **Library pages built from sections.** Each library (or library type, or the home page) has a layout: an ordered list of sections with settings and a data source.
+- **Library pages built from sections.** Each library (or library type, or the home page) has a layout: an ordered list of sections with settings and a data source — heroes, rows, a full Browse grid (sort, filters, A–Z, endless scrolling), top-ten, genre/studio/decade walls that filter Browse, next up, mosaics and headings.
+- **Details pages built from sections.** Films, series, seasons, episodes and collections open a Lamella details page — hero with play/resume, trailer, favorite and watched, a credits and media sheet, cast, season tabs with episodes, and more like this — with one layout per kind.
 - **Dashboard layout editor.** Drag sections into order, switch them off, edit their settings (forms are generated from each component's manifest), and preview a draft before saving.
 - **Personal arrangement.** Every user can hide and reorder sections on any page. Their changes are stored as differences from the admin layout, so later admin edits still reach them.
 - **Universal components** that work on native and Lamella pages alike:
@@ -22,7 +23,7 @@ While it's enabled, Lamella takes over Home and library pages with its own layou
   - **Hover preview** — trailer (local, or YouTube if allowed), spec sheet, overview and actions.
   - **Pause screen** — position, time left, end time and what's playing.
   - **Entry points** — a header button to Lamella home, and "Lamella view" on native library pages that aren't taken over.
-- **Themes.** A theme is tokens + optional atom variants + image treatments. The reference theme, **Mono**, uses a near-black ground, one accent, monospace UI type and halftone imagery.
+- **Themes.** A theme is tokens + a few overrides + image treatments, over one shared structure. Three ship: **Mono** (monospace, hairline rules, halftone), **Editorial** (serif display, warm black, vermilion) and **Cinematic** (condensed display, rounded cards, amber).
 - **Custom components.** Drop a folder with a `component.json` into the server's component folder and it appears in the editor's palette.
 - **Lean delivery.** One small module is injected into `index.html` in memory (no files are written to the web folder); everything else loads on demand from content-hashed, immutable URLs.
 
@@ -69,10 +70,11 @@ To uninstall, remove the plugin from **Dashboard › Plugins**, restart Jellyfin
 
 ## Using it
 
-- **Default behaviour:** Home and every library open their Lamella layout. Routes are `#/lamella/home` and `#/lamella/library?id=<libraryId>`. **Classic view** on any Lamella page opens the native page.
+- **Default behaviour:** Home, every library and details pages open their Lamella layout. Routes are `#/lamella/home`, `#/lamella/library?id=<libraryId>` and `#/lamella/details?id=<itemId>`. **Classic view** on any Lamella page opens the native page.
 - **Arrange:** on any Lamella page, **Arrange** hides or reorders sections for you only. **Reset to default** returns to the admin layout.
-- **Edit layouts (admins):** **Dashboard › Plugins › Lamella › Layouts.** Pick a scope — Home, a library type, or one library. A library uses its own layout if it has one, otherwise its type's, otherwise the built-in default.
-- **Choose what Lamella takes over:** **Settings › Layouts** — Home, library pages, and library types to keep native (e.g. books).
+- **Edit layouts (admins):** **Dashboard › Plugins › Lamella › Layouts.** Pick a scope — Home, a library type, one library, or a details page kind. A library uses its own layout if it has one, otherwise its type's, otherwise the built-in default.
+- **Choose what Lamella takes over:** **Settings › Layouts** — Home, library pages, details pages, and library types to keep native (e.g. books).
+- **Theme (admins):** **Settings › General › Theme.**
 
 ## Documentation
 
@@ -98,3 +100,5 @@ manifest.json   Jellyfin plugin repository manifest
 Copyright © 2026 Don Liggett.
 
 Lamella is free software, licensed under the [GNU General Public License, version 2](LICENSE) — the same license as Jellyfin.
+
+The bundled fonts (IBM Plex Mono, IBM Plex Sans, Instrument Serif, Inter Tight, Bebas Neue, Manrope) are licensed under the SIL Open Font License 1.1; their license files are in `client/assets/fonts`.

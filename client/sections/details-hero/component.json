@@ -1,0 +1,15 @@
+{
+  "id": "details-hero",
+  "name": "Details hero",
+  "description": "The item's backdrop, title, facts and actions: play, trailer, favorite, watched.",
+  "kind": "contained",
+  "icon": "hero",
+  "fits": ["details"],
+  "data": { "sources": ["none"], "default": { "source": "none" } },
+  "props": {
+    "showOverview": { "type": "bool", "label": "Show overview", "default": true },
+    "showPoster": { "type": "bool", "label": "Show poster", "default": false }
+  },
+  "variants": ["backdrop", "split"],
+  "entry": "index.js"
+}

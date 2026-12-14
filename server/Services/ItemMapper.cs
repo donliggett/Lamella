@@ -22,7 +22,7 @@ public sealed class ItemMapper
         _userData = userData;
     }
 
-    public ItemCard Map(BaseItem item, User user, bool withOverview = true)
+    public ItemCard Map(BaseItem item, User? user, bool withOverview = true)
     {
         var tags = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var type in CardImages)
@@ -52,7 +52,7 @@ public sealed class ItemMapper
 
         double? progress = null;
         bool? played = null;
-        var data = _userData.GetUserData(user, item);
+        var data = user is null ? null : _userData.GetUserData(user, item);
         if (data is not null)
         {
             played = data.Played ? true : null;

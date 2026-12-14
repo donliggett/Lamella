@@ -1,0 +1,14 @@
+{
+  "id": "decades",
+  "name": "Decades",
+  "description": "The library by decade, with counts; filters Browse when it's on the page.",
+  "kind": "contained",
+  "icon": "genres",
+  "fits": ["movies", "tvshows", "musicvideos", "mixed"],
+  "data": { "sources": ["decades"], "default": { "source": "decades", "limit": 10 } },
+  "props": {
+    "title": { "type": "text", "label": "Title", "default": "By decade" }
+  },
+  "variants": ["strip"],
+  "entry": "index.js"
+}

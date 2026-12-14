@@ -90,7 +90,7 @@
                         <legend>General</legend>
                         <label class="lmx-check"><input type="checkbox" name="Enabled"> Enable Lamella</label>
                         <label class="lmx-check"><input type="checkbox" name="EntryPoints"> Show the Lamella button in the header and "Lamella view" on native library pages</label>
-                        <label class="lmx-field">Theme<select name="Theme"><option value="mono">Mono</option></select></label>
+                        <label class="lmx-field">Theme<select name="Theme"><option value="mono">Mono</option><option value="editorial">Editorial</option><option value="cinematic">Cinematic</option></select></label>
                         <label class="lmx-field">Page cache (seconds)<input type="number" name="PageCacheSeconds" min="0" max="3600"></label>
                     </fieldset>
                     <fieldset>
@@ -98,6 +98,7 @@
                         <p class="lmx-sub" style="margin:0">While Lamella is enabled, these pages open their Lamella layout. The native page stays one click away via "Classic view".</p>
                         <label class="lmx-check"><input type="checkbox" name="TakeOverHome"> Home</label>
                         <label class="lmx-check"><input type="checkbox" name="TakeOverLibraries"> Library pages</label>
+                        <label class="lmx-check"><input type="checkbox" name="TakeOverDetails"> Details pages</label>
                         <p class="lmx-sub" style="margin:.4em 0 0">Keep these library types native:</p>
                         <div data-ref="classic"></div>
                     </fieldset>

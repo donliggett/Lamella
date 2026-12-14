@@ -1,0 +1,17 @@
+{
+  "id": "heading",
+  "name": "Heading",
+  "description": "An editorial heading with optional text — to introduce or divide a page.",
+  "kind": "contained",
+  "icon": "row",
+  "fits": ["home", "movies", "tvshows", "music", "musicvideos", "books", "homevideos", "boxsets", "playlists", "mixed", "details"],
+  "data": { "sources": ["none"], "default": { "source": "none" } },
+  "props": {
+    "eyebrow": { "type": "text", "label": "Eyebrow", "default": "" },
+    "title": { "type": "text", "label": "Headline", "default": "Tonight's programme" },
+    "text": { "type": "text", "label": "Text", "default": "" },
+    "align": { "type": "enum", "label": "Align", "options": ["left", "center"], "default": "left" }
+  },
+  "variants": ["plain"],
+  "entry": "index.js"
+}

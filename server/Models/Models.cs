@@ -35,6 +35,11 @@ public sealed class DataSpec
 
     public string? Genre { get; set; }
 
+    public string? Studio { get; set; }
+
+    /// <summary>First year of a decade filter, e.g. 1990 → 1990–1999.</summary>
+    public int? Decade { get; set; }
+
     public bool? Unplayed { get; set; }
 
     public bool? Favorites { get; set; }
@@ -55,6 +60,8 @@ public sealed class DataSpec
             Limit = over.Limit ?? Limit,
             ItemTypes = over.ItemTypes ?? ItemTypes,
             Genre = over.Genre ?? Genre,
+            Studio = over.Studio ?? Studio,
+            Decade = over.Decade ?? Decade,
             Unplayed = over.Unplayed ?? Unplayed,
             Favorites = over.Favorites ?? Favorites
         };
@@ -233,6 +240,12 @@ public sealed class PageResponse
 {
     public required string Scope { get; init; }
 
+    /// <summary>For item pages: the layout scope user changes are stored under (details:&lt;kind&gt;).</summary>
+    public string? OverrideScope { get; init; }
+
+    /// <summary>For item pages: the item itself, with details.</summary>
+    public ItemDetail? Item { get; init; }
+
     /// <summary>The layout scope actually used after fallback (e.g. type:movies, or default:movies).</summary>
     public required string LayoutScope { get; init; }
 
@@ -245,4 +258,81 @@ public sealed class PageResponse
     public int? TotalCount { get; init; }
 
     public List<PageSection> Sections { get; init; } = [];
+}
+
+/// <summary>Full item for details pages.</summary>
+public sealed class ItemDetail
+{
+    public required ItemCard Card { get; init; }
+
+    /// <summary>movie | series | season | episode | boxset | video.</summary>
+    public required string Kind { get; init; }
+
+    public string? Tagline { get; init; }
+
+    public string? Overview { get; init; }
+
+    public string[] Genres { get; init; } = [];
+
+    public string[] Studios { get; init; } = [];
+
+    public string[] Directors { get; init; } = [];
+
+    public string[] Writers { get; init; } = [];
+
+    public DateTime? Premiere { get; init; }
+
+    public DateTime? Ended { get; init; }
+
+    public string? Status { get; init; }
+
+    public float? CriticRating { get; init; }
+
+    public string? Video { get; init; }
+
+    public string[] Audio { get; init; } = [];
+
+    public string[] Subtitles { get; init; } = [];
+
+    public string? Container { get; init; }
+
+    public long? Size { get; init; }
+
+    public List<LinkInfo> Links { get; init; } = [];
+
+    public bool Favorite { get; init; }
+
+    public bool Played { get; init; }
+
+    /// <summary>What Play starts: the item, or the next episode for series/seasons.</summary>
+    public string? PlayId { get; init; }
+
+    public string? PlayLabel { get; init; }
+
+    /// <summary>Season of the episode Play starts (series pages open the episode list there).</summary>
+    public string? PlaySeasonId { get; init; }
+
+    public bool Resume { get; init; }
+
+    public string? SeriesId { get; init; }
+
+    public string? SeriesName { get; init; }
+
+    public string? SeasonId { get; init; }
+
+    public int? ChildCount { get; init; }
+
+    public TrailerInfo? Trailer { get; init; }
+}
+
+public sealed record LinkInfo(string Name, string Url);
+
+public sealed record TrailerInfo(string Kind, string Id);
+
+/// <summary>GET /Lamella/Items response (paged browsing).</summary>
+public sealed class ItemsResponse
+{
+    public List<ItemCard> Items { get; init; } = [];
+
+    public int Total { get; init; }
 }

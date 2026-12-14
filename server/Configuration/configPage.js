@@ -7,7 +7,8 @@ const TYPES = [
   ['movies', 'Movies'], ['tvshows', 'TV shows'], ['music', 'Music'], ['books', 'Books'],
   ['homevideos', 'Home videos'], ['musicvideos', 'Music videos'], ['mixed', 'Mixed']
 ];
-const SORTS = ['SortName', 'DateCreated', 'CommunityRating', 'Random', 'PremiereDate', 'ProductionYear', 'Runtime', 'PlayCount'];
+const DETAILS = [['movie', 'Film'], ['series', 'Series'], ['season', 'Season'], ['episode', 'Episode'], ['boxset', 'Collection'], ['video', 'Video']];
+const SORTS = ['SortName', 'DateCreated', 'CommunityRating', 'Random', 'PremiereDate', 'ProductionYear', 'Runtime', 'PlayCount', 'DatePlayed'];
 
 function api(method, path, params, body) {
   const url = ApiClient.getUrl(path, params);
@@ -97,7 +98,8 @@ export default function LamellaEditor(view) {
       el('h4', null, 'Page'), btn('home', 'Home'),
       el('h4', null, 'Library type'), ...TYPES.map(([k, label]) => btn(`type:${k}`, label, null, k)),
       el('h4', null, 'Specific library'),
-      ...state.libraries.map((l) => btn(`lib:${l.id}`, l.name, l.ct, l.ct)));
+      ...state.libraries.map((l) => btn(`lib:${l.id}`, l.name, l.ct, l.ct)),
+      el('h4', null, 'Details page'), ...DETAILS.map(([k, label]) => btn(`details:${k}`, label)));
   }
 
   async function loadScope(scope, ct) {
@@ -115,6 +117,7 @@ export default function LamellaEditor(view) {
   function fitsKey() {
     if (state.scope === 'home') return 'home';
     if (state.scope.startsWith('type:')) return state.scope.slice(5);
+    if (state.scope.startsWith('details:')) return 'details';
     return state.ct || 'mixed';
   }
 
@@ -275,9 +278,9 @@ export default function LamellaEditor(view) {
   }
 
   async function preview() {
-    const target = previewRoute();
+    const target = await previewRoute().catch(() => null);
     if (!target) {
-      toast('There is no library of this type to preview with.');
+      toast(state.scope.startsWith('details:') ? 'There is no item of this kind to preview with.' : 'There is no library of this type to preview with.');
       return;
     }
     try {
@@ -288,8 +291,15 @@ export default function LamellaEditor(view) {
     }
   }
 
-  function previewRoute() {
+  async function previewRoute() {
     if (state.scope === 'home') return '#/lamella/home?draft=1';
+    if (state.scope.startsWith('details:')) {
+      // Preview on the first item of that kind the admin can see.
+      const kind = { movie: 'Movie', series: 'Series', season: 'Season', episode: 'Episode', boxset: 'BoxSet', video: 'Video' }[state.scope.slice(8)];
+      const res = await api('GET', 'Items', { userId: ApiClient.getCurrentUserId(), includeItemTypes: kind, recursive: 'true', limit: '1', sortBy: 'Random' });
+      const id = res.Items?.[0]?.Id;
+      return id ? `#/lamella/details?id=${id.replace(/-/g, '')}&draft=1` : null;
+    }
     if (state.scope.startsWith('lib:')) return `#/lamella/library?id=${state.scope.slice(4)}&draft=1`;
     const lib = state.libraries.find((l) => l.ct === state.scope.slice(5));
     return lib ? `#/lamella/library?id=${lib.id}&draft=1` : null;

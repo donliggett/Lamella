@@ -4,7 +4,10 @@ import { h, icon, pad2 } from './dom.js';
 
 const names = {
   hero: 'Hero', spotlight: 'Spotlight', row: 'Row', grid: 'Grid', 'spec-shelf': 'Spec shelf',
-  'genre-wall': 'Genre wall', continue: 'Continue watching', collections: 'Collections'
+  'genre-wall': 'Genre wall', continue: 'Continue watching', collections: 'Collections',
+  browse: 'Browse', ranked: 'Ranked', studios: 'Studios', decades: 'Decades', 'next-up': 'Next up',
+  mosaic: 'Mosaic', heading: 'Heading', 'details-hero': 'Details hero', 'details-info': 'Details sheet',
+  cast: 'Cast', episodes: 'Episodes'
 };
 
 export function openArrange(root, page, { onSaved }) {
@@ -60,13 +63,13 @@ export function openArrange(root, page, { onSaved }) {
   }
 
   async function save() {
-    await api.put('Lamella/Me/Overrides', { scope: page.scope }, { order: rows.map((r) => r.id), hidden: rows.filter((r) => r.hidden).map((r) => r.id) });
+    await api.put('Lamella/Me/Overrides', { scope: page.overrideScope || page.scope }, { order: rows.map((r) => r.id), hidden: rows.filter((r) => r.hidden).map((r) => r.id) });
     close();
     onSaved();
   }
 
   async function reset() {
-    await api.del('Lamella/Me/Overrides', { scope: page.scope });
+    await api.del('Lamella/Me/Overrides', { scope: page.overrideScope || page.scope });
     close();
     onSaved();
   }

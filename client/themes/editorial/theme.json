@@ -1,0 +1,12 @@
+{
+  "id": "editorial",
+  "name": "Editorial",
+  "description": "Warm black paper, Instrument Serif display, tracked labels, a vermilion accent. Full-colour imagery.",
+  "treatments": {
+    "poster": { "type": "none" },
+    "backdrop": { "type": "none" },
+    "still": { "type": "none" },
+    "portrait": { "type": "mono" },
+    "logo": { "type": "none" }
+  }
+}

@@ -29,6 +29,7 @@ public sealed class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<OverrideService>();
         serviceCollection.AddSingleton<ItemMapper>();
         serviceCollection.AddSingleton<SourceResolver>();
+        serviceCollection.AddSingleton<DetailService>();
         serviceCollection.AddSingleton<PageService>();
         serviceCollection.AddSingleton<BadgeService>();
         serviceCollection.AddSingleton<PreviewService>();

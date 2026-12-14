@@ -1,0 +1,78 @@
+/* Lamella — Cinematic. Deep blue-black, big condensed display, rounded cards, amber accent, soft depth. */
+
+@font-face { font-family: "Lamella Bebas Neue"; src: url("../../assets/fonts/bebas-neue-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Lamella Manrope"; src: url("../../assets/fonts/manrope-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Lamella Manrope"; src: url("../../assets/fonts/manrope-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Lamella Manrope"; src: url("../../assets/fonts/manrope-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+.lm-theme-cinematic {
+  --lm-ground: #07090b;
+  --lm-surface: #0e1317;
+  --lm-raised: #141b20;
+  --lm-ink: #f2f2f2;
+  --lm-ink-2: #c9d0d4;
+  --lm-muted: #8f989e;
+  --lm-line: #172026;
+  --lm-line-2: #34414a;
+  --lm-accent: #f5b841;
+  --lm-on-accent: #07090b;
+
+  --lm-font-ui: "Lamella Manrope", "Manrope", system-ui, sans-serif;
+  --lm-font-display: "Lamella Bebas Neue", "Bebas Neue", Impact, sans-serif;
+  --lm-font-body: var(--lm-font-ui);
+  --lm-ui-size: 14px;
+  --lm-label-case: none;
+  --lm-tracking: 0.01em;
+  --lm-display-case: uppercase;
+  --lm-display-weight: 400;
+  --lm-display-tracking: 0.01em;
+  --lm-display-leading: 0.88;
+  --lm-hero-size: clamp(60px, 9vw, 128px);
+  --lm-title-size: clamp(40px, 5vw, 68px);
+
+  --lm-gutter: clamp(20px, 4vw, 56px);
+  --lm-gap: 18px;
+  --lm-radius: 8px;
+  --lm-radius-btn: 26px;
+  --lm-card-border: 1px solid transparent;
+  --lm-section-rule: 0;
+  --lm-section-pad: 22px;
+  --lm-shadow: 0 30px 70px rgba(0, 0, 0, 0.7);
+}
+
+.lm-theme-cinematic .lm-section__title { font: 700 19px/1.2 var(--lm-font-ui); letter-spacing: 0; }
+.lm-theme-cinematic .lm-topbar { border-bottom: 0; }
+.lm-theme-cinematic .lm-topbar h1 { font-size: clamp(48px, 7vw, 92px); }
+.lm-theme-cinematic .lm-btn { font: 700 14px var(--lm-font-ui); letter-spacing: 0.01em; padding: 0 22px; border-color: color-mix(in srgb, var(--lm-ink) 22%, transparent); background: color-mix(in srgb, var(--lm-ink) 10%, transparent); backdrop-filter: blur(8px); }
+.lm-theme-cinematic .lm-btn:hover { background: color-mix(in srgb, var(--lm-ink) 18%, transparent); border-color: color-mix(in srgb, var(--lm-ink) 40%, transparent); }
+.lm-theme-cinematic .lm-btn--primary { background: var(--lm-ink); color: var(--lm-ground); border-color: var(--lm-ink); backdrop-filter: none; }
+.lm-theme-cinematic .lm-btn--primary:hover { background: var(--lm-accent); border-color: var(--lm-accent); color: var(--lm-on-accent); }
+.lm-theme-cinematic .lm-btn--toggle[aria-pressed="true"] { border-color: var(--lm-accent); background: color-mix(in srgb, var(--lm-accent) 18%, transparent); }
+.lm-theme-cinematic .lm-eyebrow { color: var(--lm-accent); font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
+.lm-theme-cinematic .lm-card__media { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); }
+.lm-theme-cinematic .lm-card:hover .lm-card__media { transform: translateY(-4px) scale(1.03); border-color: transparent; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), 0 0 0 2px var(--lm-ink); }
+.lm-theme-cinematic .lm-card__title { font-weight: 700; font-size: 13px; }
+.lm-theme-cinematic .lm-card__sub, .lm-theme-cinematic .lm-card__spec { font-size: 12px; letter-spacing: 0; }
+.lm-theme-cinematic .lm-hero__scrim,
+.lm-theme-cinematic .lm-dhero__scrim {
+  background:
+    linear-gradient(90deg, rgba(7, 9, 11, 0.96) 0%, rgba(7, 9, 11, 0.75) 40%, rgba(7, 9, 11, 0) 72%),
+    linear-gradient(0deg, var(--lm-ground) 8%, rgba(7, 9, 11, 0) 45%);
+}
+.lm-theme-cinematic .lm-dhero__facts { font-weight: 700; font-size: 14px; letter-spacing: 0; }
+.lm-theme-cinematic .lm-dhero__score { color: var(--lm-accent); }
+.lm-theme-cinematic .lm-dhero__tagline { font-style: normal; font-weight: 500; font-size: 18px; color: var(--lm-ink); }
+.lm-theme-cinematic .lm-genres, .lm-theme-cinematic .lm-decades { border: 0; gap: 12px; }
+.lm-theme-cinematic .lm-genre, .lm-theme-cinematic .lm-decade { border: 0; border-radius: var(--lm-radius); background: var(--lm-surface); }
+.lm-theme-cinematic .lm-genre:hover, .lm-theme-cinematic .lm-decade:hover { background: var(--lm-raised); box-shadow: 0 0 0 2px var(--lm-accent); }
+.lm-theme-cinematic .lm-genre__name { font-size: 26px; }
+.lm-theme-cinematic .lm-ranked__num { -webkit-text-stroke: 2px var(--lm-line-2); color: var(--lm-ground); font-size: clamp(130px, 13vw, 190px); }
+.lm-theme-cinematic .lm-tabs { border-bottom: 0; gap: 8px; }
+.lm-theme-cinematic .lm-tab { border: 1px solid var(--lm-line-2); border-radius: var(--lm-radius-btn); margin: 0; padding: 8px 16px; font-weight: 700; }
+.lm-theme-cinematic .lm-tab[aria-selected="true"] { background: var(--lm-ink); color: var(--lm-ground); border-color: var(--lm-ink); }
+.lm-theme-cinematic .lm-episode { border-bottom: 0; padding: 12px; border-radius: var(--lm-radius); }
+.lm-theme-cinematic .lm-episode:hover { background: var(--lm-surface); }
+.lm-theme-cinematic .lm-sheet, .lm-theme-cinematic .lm-sheet dt, .lm-theme-cinematic .lm-sheet dd { border-color: var(--lm-line); }
+.lm-theme-cinematic .lm-chip[aria-pressed="true"] { background: var(--lm-accent); border-color: var(--lm-accent); color: var(--lm-on-accent); }
+.lm-theme-cinematic .lm-alpha__key[aria-pressed="true"] { border-radius: 50%; }
+.lm-theme-cinematic .lm-progress { height: 4px; }

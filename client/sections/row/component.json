@@ -4,12 +4,52 @@
   "description": "A horizontal strip of cards.",
   "kind": "contained",
   "icon": "row",
-  "fits": ["home", "movies", "tvshows", "music", "musicvideos", "books", "homevideos", "boxsets", "playlists", "mixed"],
-  "data": { "sources": ["latest", "query", "resume", "collections"], "default": { "source": "latest", "limit": 16 } },
-  "props": {
-    "title": { "type": "text", "label": "Title", "default": "Recently added" },
-    "cards": { "type": "enum", "label": "Card shape", "options": ["poster", "landscape"], "default": "poster" }
+  "fits": [
+    "home",
+    "movies",
+    "tvshows",
+    "music",
+    "musicvideos",
+    "books",
+    "homevideos",
+    "boxsets",
+    "playlists",
+    "mixed",
+    "details"
+  ],
+  "data": {
+    "sources": [
+      "latest",
+      "query",
+      "resume",
+      "collections",
+      "similar",
+      "children",
+      "nextup"
+    ],
+    "default": {
+      "source": "latest",
+      "limit": 16
+    }
   },
-  "variants": ["row"],
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "default": "Recently added"
+    },
+    "cards": {
+      "type": "enum",
+      "label": "Card shape",
+      "options": [
+        "poster",
+        "landscape"
+      ],
+      "default": "poster"
+    }
+  },
+  "variants": [
+    "row"
+  ],
   "entry": "index.js"
 }

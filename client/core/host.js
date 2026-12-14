@@ -1,6 +1,6 @@
 // Every jellyfin-web dependency lives in this file (spec §9): page events, the fallback page used
 // as a mount point, the header, and the ApiClient wait. A jellyfin-web change should be a one-file fix.
-import { api } from './api.js';
+import { api, flags } from './api.js';
 import { h, icon } from './dom.js';
 import { setTreatments } from './images.js';
 import { Registry } from './registry.js';
@@ -39,6 +39,10 @@ export function nativeTarget(hash) {
   const q = new URLSearchParams(query);
   const classic = q.get('classic') === '1';
 
+  if (path === 'details' && q.get('id')) {
+    return { kind: 'details', id: q.get('id').replace(/-/g, ''), classic };
+  }
+
   if (path === 'home' || path === '') {
     const tab = q.get('tab');
     return tab && tab !== '0' ? null : { kind: 'home', classic };
@@ -57,11 +61,22 @@ export function nativeTarget(hash) {
 }
 
 /** Redirects to the Lamella layout if this route is taken over. Returns true when it redirected. */
-function takeOver() {
+function takeOver(fromView = false) {
   const rules = state.manifest?.takeOver;
   const t = rules ? nativeTarget(location.hash) : null;
   if (!t || t.classic) return false;
 
+  if (t.kind === 'details' && rules.details) {
+    // jellyfin-web may still be routing to its own details page; a URL replaced mid-route gets
+    // covered by that page when it arrives. So hide it, and redirect once it has shown
+    // (its viewshow), with a timeout in case it never does.
+    const hash = location.hash;
+    const go = () => { if (location.hash === hash) location.replace(routes.lamellaDetails(t.id)); };
+    document.documentElement.classList.add('lm-gate');
+    if (fromView) setTimeout(go, 0);
+    else setTimeout(go, 1500);
+    return true;
+  }
   if (t.kind === 'home' && rules.home) {
     location.replace(routes.lamellaHome());
     return true;
@@ -102,6 +117,7 @@ function enhancerContext(id) {
 async function loadManifest() {
   state.userId = api.userId();
   state.manifest = await api.get('Lamella/Manifest');
+  flags.details = state.manifest.takeOver?.details === true;
   try {
     localStorage.setItem('lamella.takeOverHome', state.manifest.takeOver?.home ? '1' : '0');
   } catch { /* storage may be unavailable */ }
@@ -121,7 +137,11 @@ async function loadManifest() {
 async function loadTheme(theme) {
   document.documentElement.classList.add('lm', `lm-theme-${theme.id}`);
   if (!document.querySelector('link[data-lamella-theme]')) {
-    document.head.append(h('link', { rel: 'stylesheet', href: assetUrl(theme.baseUrl + 'theme.css'), 'data-lamella-theme': theme.id }));
+    // Structure first (core/base.css), then the theme's tokens and overrides.
+    const base = theme.baseUrl.replace(/themes\/[^/]+\/$/, 'core/base.css');
+    document.head.append(
+      h('link', { rel: 'stylesheet', href: assetUrl(base), 'data-lamella-base': '' }),
+      h('link', { rel: 'stylesheet', href: assetUrl(theme.baseUrl + 'theme.css'), 'data-lamella-theme': theme.id }));
   }
   try {
     const def = await fetch(assetUrl(theme.baseUrl + 'theme.json')).then((r) => (r.ok ? r.json() : null));
@@ -138,7 +158,9 @@ function onView(page) {
     location.reload();
     return;
   }
-  if (takeOver()) return;
+  if (takeOver(true)) return;
+  // A native page arriving late under a Lamella URL (after a redirect): wait for the fallback page.
+  if (location.hash.startsWith(ROUTE_PREFIX) && page.id !== 'fallbackPage') return;
   ungate();
 
   if (location.hash.startsWith(ROUTE_PREFIX) && page.id === 'fallbackPage') {
@@ -178,9 +200,15 @@ function parseRoute(hash) {
   const [path, query = ''] = hash.slice(ROUTE_PREFIX.length).split('?');
   const params = new URLSearchParams(query);
   const draft = params.get('draft') === '1';
+  if (path === 'details' && params.get('id')) {
+    const id = params.get('id').replace(/-/g, '');
+    return { scope: `item:${id}`, itemId: id, draft, key: `item:${id}:${draft}` };
+  }
   if (path === 'library' && params.get('id')) {
     const id = params.get('id').replace(/-/g, '');
-    return { scope: `lib:${id}`, libraryId: id, draft, key: `lib:${id}:${draft}` };
+    const filter = {};
+    for (const k of ['genre', 'studio', 'decade']) if (params.get(k)) filter[k] = params.get(k);
+    return { scope: `lib:${id}`, libraryId: id, draft, filter, key: `lib:${id}:${draft}:${params.toString()}` };
   }
   return { scope: 'home', draft, key: `home:${draft}` };
 }
@@ -211,6 +239,8 @@ function waitForClient() {
 export const routes = {
   lamellaLibrary: (id) => `${ROUTE_PREFIX}library?id=${id}`,
   lamellaHome: () => `${ROUTE_PREFIX}home`,
+  lamellaDetails: (id) => `${ROUTE_PREFIX}details?id=${id}`,
+  nativeDetails: (id) => `#/details?id=${id}&serverId=${api.serverId()}&classic=1`,
   nativeHome: () => '#/home?classic=1',
   nativeLibrary(id, collectionType) {
     const page = { movies: 'movies', tvshows: 'tv', music: 'music', homevideos: 'homevideos', books: 'list', boxsets: 'list', playlists: 'list' }[collectionType] || 'list';

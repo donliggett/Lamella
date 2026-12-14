@@ -15,9 +15,9 @@ public sealed partial class ComponentRegistry
     private static readonly HashSet<string> Kinds = ["contained", "universal"];
 
     private static readonly HashSet<string> Scopes =
-        ["home", "movies", "tvshows", "music", "musicvideos", "books", "homevideos", "boxsets", "playlists", "mixed"];
+        ["home", "movies", "tvshows", "music", "musicvideos", "books", "homevideos", "boxsets", "playlists", "mixed", "details"];
 
-    private static readonly HashSet<string> Sources = ["latest", "query", "resume", "nextup", "genres", "collections", "none"];
+    private static readonly HashSet<string> Sources = ["latest", "query", "resume", "nextup", "genres", "studios", "decades", "collections", "similar", "children", "seasons", "people", "none"];
 
     private static readonly HashSet<string> PropTypes = ["text", "enum", "bool", "int", "range", "color"];
 

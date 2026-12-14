@@ -31,7 +31,7 @@
     <EmbeddedResource Include="Configuration\configPage.js" />
 
     <!-- Browser client. Logical names are normalized to "client/<path>" at runtime. -->
-    <EmbeddedResource Include="..\client\**\*.js;..\client\**\*.css;..\client\**\*.svg;..\client\**\*.json">
+    <EmbeddedResource Include="..\client\**\*.js;..\client\**\*.css;..\client\**\*.svg;..\client\**\*.json;..\client\**\*.woff2">
       <LogicalName>client/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
   </ItemGroup>

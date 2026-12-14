@@ -1,0 +1,14 @@
+{
+  "id": "next-up",
+  "name": "Next up",
+  "description": "The next episode of each series in progress; hides itself when empty.",
+  "kind": "contained",
+  "icon": "continue",
+  "fits": ["home", "tvshows", "mixed"],
+  "data": { "sources": ["nextup"], "default": { "source": "nextup", "limit": 16 } },
+  "props": {
+    "title": { "type": "text", "label": "Title", "default": "Next up" }
+  },
+  "variants": ["row"],
+  "entry": "index.js"
+}

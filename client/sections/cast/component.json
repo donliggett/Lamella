@@ -1,0 +1,15 @@
+{
+  "id": "cast",
+  "name": "Cast",
+  "description": "Actors with their roles; links to each person's page.",
+  "kind": "contained",
+  "icon": "people",
+  "fits": ["details"],
+  "data": { "sources": ["people"], "default": { "source": "people", "limit": 20 } },
+  "props": {
+    "title": { "type": "text", "label": "Title", "default": "Cast" },
+    "shape": { "type": "enum", "label": "Portrait shape", "options": ["portrait", "round"], "default": "portrait" }
+  },
+  "variants": ["row"],
+  "entry": "index.js"
+}

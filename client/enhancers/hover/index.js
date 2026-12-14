@@ -103,7 +103,7 @@ export default {
           p.people?.length ? h('p.lm-pop__people', null, p.people.join(', ')) : null,
           h('div.lm-actions', null,
             h('button.lm-btn.lm-btn--primary', { type: 'button', onclick: () => { close(); play(item.id); } }, icon('play'), 'Play'),
-            h('a.lm-btn', { href: detailsHref(item.id), onclick: () => close() }, 'Info ↗'))));
+            h('a.lm-btn', { href: detailsHref(item.id, item.type), onclick: () => close() }, 'Info'))));
 
       el.addEventListener('pointerleave', scheduleHide);
       el.addEventListener('pointerenter', () => clearTimeout(hideTimer));

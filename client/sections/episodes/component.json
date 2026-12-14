@@ -1,0 +1,15 @@
+{
+  "id": "episodes",
+  "name": "Episodes",
+  "description": "Season tabs and the season's episodes with stills, progress and watched state.",
+  "kind": "contained",
+  "icon": "list",
+  "fits": ["details"],
+  "data": { "sources": ["seasons"], "default": { "source": "seasons", "limit": 60 } },
+  "props": {
+    "title": { "type": "text", "label": "Title", "default": "Episodes" },
+    "showOverview": { "type": "bool", "label": "Show episode overviews", "default": true }
+  },
+  "variants": ["list", "cards"],
+  "entry": "index.js"
+}

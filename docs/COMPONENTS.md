@@ -39,8 +39,8 @@ Everything on a Lamella page is a component. Built-in components live in `client
 | `name` | yes | Shown in the dashboard editor. |
 | `description` | no | Shown as a tooltip in the palette. |
 | `kind` | yes | `contained` or `universal`. |
-| `fits` | contained only | Scopes it can be placed in: `home`, `movies`, `tvshows`, `music`, `musicvideos`, `books`, `homevideos`, `boxsets`, `playlists`, `mixed`. |
-| `data.sources` | no | Sources the admin may choose: `latest`, `query`, `resume`, `genres`, `collections`, `none`. (`nextup` is reserved and currently returns nothing.) |
+| `fits` | contained only | Scopes it can be placed in: `home`, `movies`, `tvshows`, `music`, `musicvideos`, `books`, `homevideos`, `boxsets`, `playlists`, `mixed`, and `details` (item pages). |
+| `data.sources` | no | Sources the admin may choose: `latest`, `query`, `resume`, `nextup`, `genres`, `studios`, `decades`, `collections`, `none`; on details pages also `similar`, `children`, `seasons`, `people`. |
 | `data.default` | no | Default data request (see below). |
 | `props` | no | Settings; each generates a field in the editor. Types: `text`, `enum` (with `options`), `bool`, `int`, `range` (with `min`/`max`), `color`. |
 | `variants` | no | Presentation options; the first is the default. |
@@ -51,12 +51,13 @@ Everything on a Lamella page is a component. Built-in components live in `client
 
 | Field | Meaning |
 |---|---|
-| `source` | `latest` (newest added), `query` (sort/filter below), `resume` (in progress), `genres`, `collections` (box sets) |
-| `sort` | `SortName`, `DateCreated`, `CommunityRating`, `Random`, `PremiereDate`, `ProductionYear`, `Runtime`, `PlayCount` |
+| `source` | `latest` (newest added), `query` (sort/filter below), `resume` (in progress), `nextup` (next episodes), `genres`, `studios`, `decades` (with counts), `collections` (box sets); details pages: `similar` (shared genres), `children` (a collection's items), `seasons`, `people` (cast) |
+| `sort` | `SortName`, `DateCreated`, `CommunityRating`, `Random`, `PremiereDate`, `ProductionYear`, `Runtime`, `PlayCount`, `DatePlayed`, `Index` (season/episode order) |
 | `order` | `asc` or `desc` |
 | `limit` | 1–100 |
 | `itemTypes` | e.g. `["Movie"]`; defaults from the page's library type |
-| `genre` | Genre name filter |
+| `genre`, `studio` | Name filters |
+| `decade` | First year of a decade, e.g. `1990` |
 | `unplayed`, `favorites` | `true` to filter |
 
 The server resolves every section of a page in one request, with the viewing user's permissions and parental controls applied.
@@ -88,12 +89,17 @@ export default {
 | `props` | Settings, with manifest defaults applied |
 | `variant` | Chosen variant |
 | `section`, `page` | The raw section and page payloads |
+| `item` | On details pages: the item (`page.item`), otherwise `null` |
+| `bus` | `emit(name, detail)`, `on(name, fn)`, `has(componentId)` — talk to other sections on the page (e.g. `bus.emit('filter', { genre })`) |
+| `route`, `refresh()` | The parsed route; re-render the page |
 | `h(tag, attrs, ...children)` | Element helper; text is always inserted as text |
 | `icon(name)` | Built-in icons: `play`, `pause`, `info`, `mute`, `sound`, `drag`, `eye`, `eyeOff`, `mark` |
-| `imageAtom(item, { kind, type, maxWidth })` | Image with the theme's treatment for `kind` (`poster`, `backdrop`, `still`, `logo`) |
+| `imageAtom(item, { kind, type, maxWidth })` | Image with the theme's treatment for `kind` (`poster`, `backdrop`, `still`, `portrait`, `logo`) |
 | `imageUrl(item, type, maxWidth)` | Raw image URL |
 | `posterCard`, `landscapeCard`, `specList`, `metaLine`, `actions`, `sectionHeader` | Shared molecules |
-| `detailsHref(id)`, `openDetails(id)`, `play(id)` | Navigation and playback |
+| `detailsHref(id, type)`, `nativeDetailsHref(id)`, `openDetails(id, type)`, `routes` | Navigation (Lamella details when it takes over details pages) |
+| `play(id, { resume })`, `setFavorite(id, on)`, `setPlayed(id, on)` | Playback and user data |
+| `getOnce(path, params)` | De-duplicated GET for data several sections share |
 | `api` | `get/put/post/del(path, params, body)` against the server, authenticated |
 
 Cards you build should carry `data-id` and `data-type` (the molecules do) so universal components such as badges and hover previews attach to them.

@@ -1,0 +1,16 @@
+{
+  "id": "details-info",
+  "name": "Details sheet",
+  "description": "Credits, release, media and links as a ruled sheet; optionally the full overview.",
+  "kind": "contained",
+  "icon": "spec",
+  "fits": ["details"],
+  "data": { "sources": ["none"], "default": { "source": "none" } },
+  "props": {
+    "title": { "type": "text", "label": "Title", "default": "Details" },
+    "showOverview": { "type": "bool", "label": "Show full overview", "default": false },
+    "showMedia": { "type": "bool", "label": "Show video, audio and subtitles", "default": true }
+  },
+  "variants": ["sheet"],
+  "entry": "index.js"
+}

@@ -1,7 +1,8 @@
-// Entry points: a header button to Lamella home, and a "Lamella view" button on native library pages
+// Entry points: a header button to Lamella home, and a "Lamella view" button on native library and details pages
 // (those Lamella doesn't take over, or reached through "Classic view"). Taking over is done by the host.
 import { h, icon } from '../../core/dom.js';
 import { routes, nativeTarget } from '../../core/host.js';
+import { detailTypes } from '../../core/api.js';
 
 export default {
   init(ctx) {
@@ -10,9 +11,14 @@ export default {
     ctx.onView((page) => {
       addHeaderButton();
       const t = nativeTarget(location.hash);
-      if (t?.kind !== 'library' || !libs.has(t.id)) return;
-      if (!page.querySelector(':scope > .lm-entry')) {
-        page.append(h('a.lm-entry', { href: routes.lamellaLibrary(t.id) }, icon('mark'), 'Lamella view'));
+      if (page.querySelector(':scope > .lm-entry')) return;
+      const add = (href) => page.append(h('a.lm-entry', { href }, icon('mark'), 'Lamella view'));
+      if (t?.kind === 'library' && libs.has(t.id)) add(routes.lamellaLibrary(t.id));
+      if (t?.kind === 'details' && ctx.manifest.takeOver?.details) {
+        // Only for kinds Lamella has a details page for.
+        ctx.api.get(`Items/${t.id}`, { userId: ctx.api.userId() })
+          .then((it) => { if (detailTypes.has(it?.Type) && !page.querySelector(':scope > .lm-entry')) add(routes.lamellaDetails(t.id)); })
+          .catch(() => {});
       }
     });
 

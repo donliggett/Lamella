@@ -2,6 +2,14 @@
 
 Each release has a section headed `## <version>`. The release workflow copies that section into the GitHub release notes and the plugin repository manifest, so write it for people updating from the Jellyfin dashboard.
 
+## 0.2.0
+
+- Details pages: films, series, seasons, episodes and collections open a Lamella details page built from sections — details hero (play/resume, from start, trailer, favorite, watched), details sheet (credits, release, video/audio/subtitles, file, IMDb/TMDB links), cast, episodes with season tabs, and more like this. One layout per kind, editable in the dashboard; Settings › Layouts › Details pages turns it off.
+- New library sections: Browse (whole library with sort, genre/decade filters, unwatched/favorites, A–Z and endless scrolling), Ranked (top ten), Studios, Decades, Next up, Mosaic and Heading. Genre, studio and decade sections filter Browse.
+- New default layouts for films and TV use Browse, Ranked, Decades, Studios and Next up.
+- Themes: Editorial and Cinematic join Mono. Structure moved into one shared stylesheet; each theme is tokens plus a few overrides, with its fonts bundled.
+- Play resumes from the saved position.
+
 ## 0.1.0
 
 First release.

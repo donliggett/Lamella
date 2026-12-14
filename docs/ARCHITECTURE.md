@@ -1,6 +1,6 @@
 # Lamella — Architecture
 
-Status: v0.1 implemented. Target: Jellyfin server 12.x, jellyfin-web 12.x.
+Status: v0.2 implemented. Target: Jellyfin server 12.x, jellyfin-web 12.x.
 
 Lamella is a Jellyfin server plugin that adds a modular, themeable UI layer to Jellyfin Web. It is built on one idea: **every browsing surface is a layout of sections**, and sections are self-describing components that the server feeds in one batched request.
 
@@ -8,7 +8,7 @@ Lamella is a Jellyfin server plugin that adds a modular, themeable UI layer to J
 
 ## 1. Principles
 
-- **Take over, without patching.** While enabled, Lamella owns Home and library pages with its own layouts — but it never modifies jellyfin-web files or its router, and the native page is always one click away ("Classic view").
+- **Take over, without patching.** While enabled, Lamella owns Home, library and details pages with its own layouts — but it never modifies jellyfin-web files or its router, and the native page is always one click away ("Classic view").
 - **Describe, don't fetch.** Components declare what data they need. The server resolves a whole page in one request.
 - **Structure and look are separate.** Layouts decide *what* appears; themes decide *how it looks*. Changing one never requires touching the other.
 - **Load only what a page uses.** A tiny loader decides per route which modules to import.
@@ -35,14 +35,14 @@ Pages       Jellyfin surfaces — Home · library (Movies, TV, Music …) · col
 
 | Surface | How Lamella attaches |
 |---|---|
-| **Lamella pages** (`#/lamella/home`, `#/lamella/library?id=…`) | jellyfin-web routes unknown paths to its fallback page (`#fallbackPage`). Lamella detects `/lamella/` in the route on `viewshow`, hides the fallback content and mounts its own view in the same page — header, back button and navigation stay native. |
-| **Take-over** | On by default for Home and library landing pages (`#/home`; `#/movies`, `#/tv`, `#/music`, `#/homevideos` with `topParentId`; `#/list?parentId=…` with no other filters). The host redirects these to the Lamella route on boot, on `hashchange` and on `viewshow`. Admins can switch Home or libraries off, or keep chosen library types native. Filtered native lists (genre, studio …) are never redirected. A `classic=1` parameter opts a single visit out; "Classic view" links carry it. |
-| **No-flash gate** | When Home is taken over, the loader hides `#indexPage` from first paint (flag remembered from the last manifest) until the redirect happens, with a 4-second safety release. |
-| **Entry points** | A header button to Lamella home; "Lamella view" on native library pages (kept-native types, or reached through "Classic view"). |
+| **Lamella pages** (`#/lamella/home`, `#/lamella/library?id=…`, `#/lamella/details?id=…`) | jellyfin-web routes unknown paths to its fallback page (`#fallbackPage`). Lamella detects `/lamella/` in the route on `viewshow`, hides the fallback content and mounts its own view in the same page — header, back button and navigation stay native. |
+| **Take-over** | On by default for Home and library landing pages (`#/home`; `#/movies`, `#/tv`, `#/music`, `#/homevideos` with `topParentId`; `#/list?parentId=…` with no other filters). The host redirects these to the Lamella route on boot, on `hashchange` and on `viewshow`. Admins can switch Home or libraries off, or keep chosen library types native. Native details pages (`#/details?id=…`) are redirected once jellyfin-web has shown them (a URL replaced mid-route is undone by its router), hidden by the gate meanwhile; Lamella's own links go straight to its details route. Filtered native lists (genre, studio …) are never redirected. A `classic=1` parameter opts a single visit out; "Classic view" links carry it. |
+| **No-flash gate** | When Home is taken over, the loader hides `#indexPage` from first paint (flag remembered from the last manifest) until the redirect happens, with a 4-second safety release. The same gate hides `#itemDetailPage` during a details redirect. |
+| **Entry points** | A header button to Lamella home; "Lamella view" on native library and details pages (kept-native types, or reached through "Classic view"). |
 | **Native pages** | Universal components (badges, hover preview, pause screen) enhance native markup in place. |
 | **Fallback plan** | If a future jellyfin-web changes fallback behaviour, the same view mounts in a full-screen host layer above the app. Only the mount point changes. |
 
-Hooks relied on (verified against jellyfin-web 12.4): bubbling `viewshow` events from each page; native route shapes for Home and libraries (§3 take-over); the native home page id `#indexPage`; `window.ApiClient`; the fallback page `#fallbackPage`; cards rendered as `.card[data-id][data-type]`; video element `video.htmlvideoplayer`; the toolbar search link (`a[href^="#/search"]`) as the header anchor; `window.LibraryMenu.setTitle`.
+Hooks relied on (verified against jellyfin-web 12.4): bubbling `viewshow` events from each page; native route shapes for Home and libraries (§3 take-over); the native home and details page ids `#indexPage`, `#itemDetailPage`; `window.ApiClient`; the fallback page `#fallbackPage`; cards rendered as `.card[data-id][data-type]`; video element `video.htmlvideoplayer`; the toolbar search link (`a[href^="#/search"]`) as the header anchor; `window.LibraryMenu.setTitle`.
 
 Playback: jellyfin-web exposes no playback API, so **Play** asks the server to send a `PlayNow` command to the browser's own session (the remote-control path). If that fails, it opens the item's details page.
 
@@ -90,8 +90,8 @@ Every component — built-in or custom — ships a `component.json`. The layout 
 | Field | Meaning |
 |---|---|
 | `kind` | `universal` or `contained` |
-| `fits` | Library types the component can be placed in (`home`, `movies`, `tvshows`, `music`, `books`, `homevideos`, `boxsets`, `playlists`, `mixed`) |
-| `data.sources` / `data.default` | Sources the admin may pick (`latest`, `query`, `resume`, `genres`, `collections`, `none`) and the default request |
+| `fits` | Scopes the component can be placed in (`home`, `movies`, `tvshows`, `music`, `books`, `homevideos`, `boxsets`, `playlists`, `mixed`, `details`) |
+| `data.sources` / `data.default` | Sources the admin may pick (`latest`, `query`, `resume`, `nextup`, `genres`, `studios`, `decades`, `collections`, `none`; on details pages `similar`, `children`, `seasons`, `people`) and the default request |
 | `props` | Typed settings → generates the props form (`text`, `enum`, `bool`, `int`, `range`, `color`) |
 | `variants` | Presentation options the theme must support |
 | `entry` | ES module; contained components export `mount(el, ctx)` (optionally returning a cleanup function), universal ones `init(ctx)` |
@@ -106,9 +106,10 @@ Every component — built-in or custom — ships a `component.json`. The layout 
 
 | Status | Components |
 |---|---|
-| Built (contained) | Hero, Spotlight, Row, Grid, Spec shelf, Genre wall, Continue watching, Collections |
+| Built (contained) | Hero, Spotlight, Row, Grid, Spec shelf, Genre wall, Continue watching, Collections, Browse, Ranked, Studios, Decades, Next up, Mosaic, Heading |
+| Built (details) | Details hero, Details sheet, Cast, Episodes (plus Row, Grid and Heading) |
 | Built (universal) | Badges, Hover preview, Pause screen, Entry points |
-| Planned | Next up (TV), Album grid, Artist row, Track list, Recently played (music) |
+| Planned | Album grid, Artist row, Track list, Recently played (music) |
 | Planned slots | Profile chooser, Music player, Requests (Seerr/Arr), Parental PIN |
 
 ---
@@ -124,6 +125,10 @@ Resolution order for a page (first match wins, then user overrides apply on top)
 1. Admin layout for **this specific library** (optional)
 2. Admin layout for **this library type** (`movies`, `music`, …)
 3. Built-in default for the library type
+
+**Details pages** (`#/lamella/details?id=<itemId>`) use one layout per item kind: `details:movie`, `details:series`, `details:season`, `details:episode`, `details:boxset`, `details:video` — admin layout first, then the built-in default. The page payload carries the item itself (`page.item`: credits, media, links, favorite/played state, and what Play starts — the next episode for series and seasons), and sections take their data relative to it (`similar`, `children`, `seasons`, `people`). User overrides on details pages are stored per kind, so hiding Cast on one film hides it on all films. Items of other kinds (people, albums, …) open natively.
+
+Sections on one page can talk through a small bus (`ctx.bus`): genre, studio and decade sections filter the Browse section when it is on the page, and otherwise open the library with that filter.
 
 ### 5.2 User overrides are diffs
 
@@ -147,7 +152,7 @@ A deliberately simple card list:
 - One card per section instance (component icon, name, variant, key props summary).
 - Drag to reorder; toggle to disable; open card to edit props (form generated from the manifest).
 - "Add section" palette filtered by the scope's library type (`fits`).
-- Scope switcher: Home · each library type · each specific library.
+- Scope switcher: Home · each library type · each specific library · each details kind (previewed on a random item of that kind).
 - "Preview" saves the layout as a draft and opens the Lamella page in a new tab with `?draft=1`; only admins can load drafts.
 
 ---
@@ -164,19 +169,23 @@ A deliberately simple card list:
 
 ## 7. Themes
 
-A theme is a folder under `client/themes/<id>/`: `theme.css` (tokens as CSS custom properties, then atom/molecule styling) and `theme.json` (name and treatments). **A theme never changes structure** — which sections appear, their order and their data belong to layouts (§5). Anything that would change structure is a component or a variant, not a theme.
+A theme is a folder under `client/themes/<id>/`: `theme.css` (font faces, tokens as CSS custom properties, then a few overrides) and `theme.json` (name and treatments). Structure lives once in `client/core/base.css`, which loads first and is written entirely in tokens, so a theme is mostly a token block. **A theme never changes structure** — which sections appear, their order and their data belong to layouts (§5). Anything that would change structure is a component or a variant, not a theme.
 
 | Part | Contains |
 |---|---|
-| Tokens | CSS custom properties: colours (ground, ink, muted, line, accent), type families and scale, spacing, radius, motion durations/easing |
+| Tokens | CSS custom properties: colours (ground, ink, muted, line, accent), type families, case, weight and scale, spacing, radius (cards, buttons), rules, section numbering, motion durations/easing |
 | Atom variants | Overrides for specific atoms (e.g. square vs pill buttons, outlined vs filled badges) |
-| Treatments | How images are rendered inside image atoms (poster, backdrop, still) |
+| Treatments | How images are rendered inside image atoms (poster, backdrop, still, portrait, logo) |
 
 The theme is chosen by the admin and applies to every user. Per-user theme choice is out of scope for now; the manifest response already carries the theme id, so it can be added later without changing the architecture.
 
-**Reference theme: Mono** (direction C) — near-black ground, one accent, monospace UI type with a light sans for titles, hairline rules, square geometry, label/value spec lists, drawn glyph badges, halftone treatment.
+Built-in themes (fonts are bundled under `client/assets/fonts`, SIL Open Font License):
 
-Later theme packs: **Editorial** (A), **Cinematic** (B).
+| Theme | Look |
+|---|---|
+| **Mono** (reference) | Near-black ground, lime accent, IBM Plex Mono UI with light Plex Sans titles, hairline rules, numbered sections, square geometry, halftone imagery |
+| **Editorial** | Warm black, Instrument Serif display with Inter Tight UI, italic serif section titles, vermilion accent, full-colour imagery |
+| **Cinematic** | Blue-black, Bebas Neue display with Manrope UI, rounded cards with depth, pill buttons, amber accent, full-colour imagery |
 
 ### 7.1 Treatments
 
@@ -223,7 +232,8 @@ The Lamella mark is the only fixed identity element; its colours come from token
 | GET | `/Lamella/c/{version}/{path}` | anonymous | Built-in client files (immutable when `version` is current) |
 | GET | `/Lamella/x/{id}/{path}` | anonymous | Files of a custom component |
 | GET | `/Lamella/Manifest` | user | Version, theme, settings, libraries and component registry for this user |
-| GET | `/Lamella/Page?scope=home\|lib:<id>[&draft=true]` | user | Resolved layout + section data (drafts admin-only) |
+| GET | `/Lamella/Page?scope=home\|lib:<id>\|item:<id>[&draft=true]` | user | Resolved layout + section data (drafts admin-only); item pages include the item |
+| GET | `/Lamella/Items?parentId=&sort=&order=&skip=&limit=&genre=&studio=&decade=&startsWith=&unplayed=&favorites=` | user | Paged items for Browse and Episodes |
 | GET / PUT / DELETE | `/Lamella/Me/Overrides?scope=` | user | The user's diff for a page |
 | GET | `/Lamella/Badges?ids=a,b,…` | user | Compact badge data for up to 120 items |
 | GET | `/Lamella/Preview/{id}` | user | Hover preview / pause screen payload |
@@ -277,7 +287,7 @@ server/
 | Topic | Decision |
 |---|---|
 | Placement | Never patch jellyfin-web's files or router; Lamella pages live at their own routes (§3) |
-| Take-over | On by default for Home and libraries while the plugin is enabled; per-type opt-out; "Classic view" always available (§3) |
+| Take-over | On by default for Home, libraries and details pages while the plugin is enabled; per-surface and per-type opt-out; "Classic view" always available (§3) |
 | Layout editor | Jellyfin dashboard plugin page, with draft preview (§5.3) |
 | User control | Hide and reorder sections, stored as diffs (§5.2) |
 | Theme choice | Admin-only for now (§7) |
@@ -288,4 +298,4 @@ server/
 
 ## 11. Open questions
 
-- `nextup` data source (TV) is reserved but not implemented.
+- Music: library sections and a player are not designed yet.

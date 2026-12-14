@@ -56,10 +56,11 @@ public sealed partial class PreviewService
             Trailer(item, user));
     }
 
-    private static TrailerSource? Trailer(BaseItem item, User user)
+    /// <summary>First playable trailer. <paramref name="always"/> ignores the hover trailer settings (details pages).</summary>
+    public static TrailerSource? Trailer(BaseItem item, User user, bool always = false)
     {
         var config = Plugin.Instance?.Configuration;
-        if (config?.HoverLocalTrailers != false && item is IHasTrailers withTrailers)
+        if ((always || config?.HoverLocalTrailers != false) && item is IHasTrailers withTrailers)
         {
             var local = withTrailers.LocalTrailers.FirstOrDefault(t => t.IsVisible(user));
             if (local is not null)
@@ -68,7 +69,7 @@ public sealed partial class PreviewService
             }
         }
 
-        if (config?.HoverRemoteTrailers == true)
+        if (always || config?.HoverRemoteTrailers == true)
         {
             foreach (var url in item.RemoteTrailers.Select(t => t.Url).Where(u => !string.IsNullOrEmpty(u)))
             {
