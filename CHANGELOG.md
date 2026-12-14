@@ -9,6 +9,8 @@ Each release has a section headed `## <version>`. The release workflow copies th
 - New default layouts for films and TV use Browse, Ranked, Decades, Studios and Next up.
 - Themes: Editorial and Cinematic join Mono. Structure moved into one shared stylesheet; each theme is tokens plus a few overrides, with its fonts bundled.
 - Play resumes from the saved position.
+- Requires Jellyfin 12.4 or later.
+- Layouts, users' arrangements and custom components now live in `plugins/configurations/Lamella`, next to the plugin's settings, so they survive upgrades and go with configuration backups. Existing data moves there on first start.
 
 ## 0.1.0
 

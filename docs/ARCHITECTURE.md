@@ -98,7 +98,7 @@ Every component — built-in or custom — ships a `component.json`. The layout 
 
 ### 4.3 Custom components
 
-- Installed by the server admin by placing a folder in `<plugins folder>/Jellyfin.Plugin.Lamella/components/<id>/` (manifest + module + optional CSS). Details: [COMPONENTS.md](COMPONENTS.md).
+- Installed by the server admin by placing a folder in `<plugins folder>/configurations/Lamella/components/<id>/` (manifest + module + optional CSS). Details: [COMPONENTS.md](COMPONENTS.md).
 - Never uploaded through the web UI; never per-user. Custom components run as code in every user's browser, so they carry the same trust as the plugin itself.
 - Validated on load: invalid manifests are skipped and flagged in admin.
 
@@ -118,7 +118,7 @@ Every component — built-in or custom — ships a `component.json`. The layout 
 
 ### 5.1 Scopes and resolution
 
-A layout is an ordered list of section instances: `{ id, component, variant, enabled, props, data }`. Layouts are stored as JSON under `<plugins folder>/Jellyfin.Plugin.Lamella/layouts/` (drafts in `layouts/drafts/`); built-in defaults live in `LayoutService.Default`.
+A layout is an ordered list of section instances: `{ id, component, variant, enabled, props, data }`. Layouts are stored as JSON under `<plugins folder>/configurations/Lamella/layouts/` (drafts in `layouts/drafts/`), next to the plugin's settings file, so they survive upgrades and go with configuration backups; built-in defaults live in `LayoutService.Default`.
 
 Resolution order for a page (first match wins, then user overrides apply on top):
 
@@ -276,7 +276,7 @@ server/
 
 ## 9. Compatibility
 
-- Plugin targets Jellyfin 12.x (`net10.0`, Jellyfin.Controller 12.x); `targetAbi` 12.0.0.0.
+- Plugin targets Jellyfin 12.x (`net10.0`, Jellyfin.Controller 12.x); `targetAbi` 12.4.0.0 (the version the plugin is built and tested against).
 - Works in clients that load the server's Jellyfin Web (browsers, Jellyfin for Android/iOS). Native TV clients are unaffected.
 - All jellyfin-web hooks are listed in §3 and isolated in `client/core/host.js` so a jellyfin-web change is a one-file fix.
 

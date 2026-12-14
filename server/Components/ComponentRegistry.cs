@@ -34,7 +34,7 @@ public sealed partial class ComponentRegistry
 
     /// <summary>Gets the folder custom components are installed into.</summary>
     public static string CustomRoot =>
-        Path.Combine(Plugin.Instance?.DataFolderPath ?? Path.GetTempPath(), "components");
+        Path.Combine(Plugin.Instance?.StorageRoot ?? Path.GetTempPath(), "components");
 
     /// <summary>Lists all components, valid or not. Cached until the client version or custom folder changes.</summary>
     public IReadOnlyList<ComponentInfo> All()

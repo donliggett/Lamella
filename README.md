@@ -31,7 +31,7 @@ While it's enabled, Lamella takes over Home and library pages with its own layou
 
 | | |
 |---|---|
-| Jellyfin server | 12.x (`targetAbi` 12.0.0.0, .NET 10) |
+| Jellyfin server | 12.4 or later (`targetAbi` 12.4.0.0, .NET 10) |
 | Clients | Anything that loads the server's Jellyfin Web: browsers, Jellyfin for Android and iOS |
 | Not affected | Native TV clients that don't use Jellyfin Web |
 

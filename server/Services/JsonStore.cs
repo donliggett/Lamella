@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace Lamella.Services;
 
 /// <summary>
-/// Small JSON file store under the plugin's data folder, with an in-memory copy of each file.
+/// Small JSON file store under <see cref="Plugin.StorageRoot"/>, with an in-memory copy of each file.
 /// Writes are atomic (temp file + move).
 /// </summary>
 public sealed class JsonStore
@@ -20,7 +20,7 @@ public sealed class JsonStore
         _logger = logger;
     }
 
-    private static string Root => Plugin.Instance?.DataFolderPath ?? Path.Combine(Path.GetTempPath(), "lamella");
+    private static string Root => Plugin.Instance?.StorageRoot ?? Path.Combine(Path.GetTempPath(), "lamella");
 
     public T? Read<T>(string relativePath)
         where T : class

@@ -62,7 +62,7 @@ python3 scripts/release.py manifest --version 0.2.0 --zip dist/lamella_0.2.0.0.z
 
 ## Compatibility and `targetAbi`
 
-Each manifest entry carries `targetAbi` (currently `12.0.0.0`, the minimum Jellyfin version). Jellyfin hides versions whose `targetAbi` is newer than the server. When a release starts depending on a newer Jellyfin, change `TARGET_ABI` in `scripts/release.py` and the `Jellyfin.Controller` / `Jellyfin.Model` package versions in `server/Lamella.csproj` together.
+Each manifest entry carries `targetAbi` (currently `12.4.0.0`, the minimum Jellyfin version — the one the plugin is built against). Jellyfin hides versions whose `targetAbi` is newer than the server. When a release starts depending on a newer Jellyfin, change `TARGET_ABI` in `scripts/release.py` and the `Jellyfin.Controller` / `Jellyfin.Model` package versions in `server/Lamella.csproj` together.
 
 ## Moving the repository URL
 

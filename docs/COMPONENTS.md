@@ -120,7 +120,7 @@ Custom universal components are always loaded; built-in ones follow the admin se
 
 ## Installing a custom component
 
-1. Find the folder in **Dashboard › Plugins › Lamella › Components** (it is `<plugins folder>/Jellyfin.Plugin.Lamella/components`).
+1. Find the folder in **Dashboard › Plugins › Lamella › Components** (it is `<plugins folder>/configurations/Lamella/components`).
 2. Create `components/<id>/` containing `component.json`, the entry module and optional CSS.
 3. Reload the dashboard page. Valid components appear in the **Add section** palette for the scopes they fit; invalid ones are listed with their errors and never load.
 

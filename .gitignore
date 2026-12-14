@@ -5,6 +5,9 @@ obj/
 .vs/
 .vscode/
 .idea/
+# python
+__pycache__/
+*.pyc
 # packaging
 artifacts/
 *.zip

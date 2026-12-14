@@ -21,7 +21,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "manifest.json"
 CHANGELOG = ROOT / "CHANGELOG.md"
 PLUGIN_GUID = "3c5ad408-9a6f-458f-bd21-006c20de0638"
-TARGET_ABI = "12.0.0.0"
+TARGET_ABI = "12.4.0.0"
 
 
 def four_part(version: str) -> str:
