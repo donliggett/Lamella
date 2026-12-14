@@ -42,9 +42,11 @@ Pages       Jellyfin surfaces — Home · library (Movies, TV, Music …) · col
 | **Native pages** | Universal components (badges, hover preview, pause screen) enhance native markup in place. |
 | **Fallback plan** | If a future jellyfin-web changes fallback behaviour, the same view mounts in a full-screen host layer above the app. Only the mount point changes. |
 
-Hooks relied on (verified against jellyfin-web 12.4): bubbling `viewshow` events from each page; native route shapes for Home and libraries (§3 take-over); the native home and details page ids `#indexPage`, `#itemDetailPage`; `window.ApiClient`; the fallback page `#fallbackPage`; cards rendered as `.card[data-id][data-type]`; video element `video.htmlvideoplayer`; the toolbar search link (`a[href^="#/search"]`) as the header anchor; `window.LibraryMenu.setTitle`.
+Hooks relied on (verified against jellyfin-web 12.4): bubbling `viewshow` events from each page; native route shapes for Home and libraries (§3 take-over); the native home and details page ids `#indexPage`, `#itemDetailPage`; `window.ApiClient`; the fallback page `#fallbackPage`; cards rendered as `.card[data-id][data-type]`; video element `video.htmlvideoplayer`; the audio element `audio.mediaPlayerAudio` and the now-playing bar `.nowPlayingBar`; the toolbar search link (`a[href^="#/search"]`) as the header anchor; `window.LibraryMenu.setTitle`.
 
 Playback: jellyfin-web exposes no playback API, so **Play** asks the server to send a `PlayNow` command to the browser's own session (the remote-control path). If that fails, it opens the item's details page.
+
+Music: `core/player.js` is Lamella's player API over Jellyfin's player. Commands go through the server to this browser's session; what's playing and the modes come from that session's state; position and paused come from jellyfin-web's `audio.mediaPlayerAudio` element. Jellyfin reports its queue only when a track starts, so Lamella expands albums, mixes and the like into track lists itself and keeps the queue it started plus play-next/add-to-queue changes until the server's next report. While music plays, Lamella's mini bar replaces `.nowPlayingBar`; video keeps Jellyfin's own controls.
 
 Dashboard page: jellyfin-web 12 only runs inline scripts in plugin pages when jQuery is present, so the editor ships as a separate module referenced by `data-controller="__plugin/LamellaEditorJs"`.
 
@@ -108,9 +110,9 @@ Every component — built-in or custom — ships a `component.json`. The layout 
 |---|---|
 | Built (contained) | Hero, Spotlight, Row, Grid, Spec shelf, Genre wall, Continue watching, Collections, Browse, Ranked, Studios, Decades, Next up, Mosaic, Heading |
 | Built (details) | Details hero, Details sheet, Cast, Episodes (plus Row, Grid and Heading) |
-| Built (universal) | Badges, Hover preview, Pause screen, Entry points |
+| Built (universal) | Badges, Hover preview, Pause screen, Entry points, Music player |
 | Planned | Album grid, Artist row, Track list, Recently played (music) |
-| Planned slots | Profile chooser, Music player, Requests (Seerr/Arr), Parental PIN |
+| Planned slots | Profile chooser, Requests (Seerr/Arr), Parental PIN |
 
 ---
 
@@ -252,8 +254,10 @@ client/
   core/page.js         Lamella page view: one Page request, mounts each section's component
   core/arrange.js      user hide/reorder dialog
   core/registry.js     loads component modules + CSS once
+  core/player.js       player API over Jellyfin's player (ctx.player, window.Lamella.player)
   core/api.js · dom.js · images.js   API wrapper, DOM helpers/icons, image atoms + treatments
   molecules/card.js    cards, spec list, meta line, actions, section header
+  molecules/menu.js    card menu (play, shuffle, play next, add to queue, mix)
   sections/<id>/       contained components (component.json + index.js)
   enhancers/<id>/      universal components (component.json + index.js)
   themes/<id>/         theme.css + theme.json
@@ -298,4 +302,4 @@ server/
 
 ## 11. Open questions
 
-- Music: library sections and a player are not designed yet.
+- Music: library sections are not designed yet.

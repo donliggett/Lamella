@@ -13,6 +13,11 @@ export default {
           onclick: (e) => { if (bus.has('browse')) { e.preventDefault(); bus.emit('filter', { genre: g.name }); } }
         },
         h('span.lm-genre__count', null, g.count != null ? String(g.count) : ''),
-        h('span.lm-genre__name', null, g.name)))));
+        h('span.lm-genre__name', null, g.name),
+        // Music genres get an instant mix.
+        page.collectionType === 'music' ? h('button.lm-genre__mix', {
+          type: 'button', 'aria-label': `Play a ${g.name} mix`, title: 'Play mix',
+          onclick: (e) => { e.preventDefault(); e.stopPropagation(); ctx.player.mix(g.id); }
+        }, ctx.icon('mix')) : null))));
   }
 };

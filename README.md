@@ -22,6 +22,7 @@ While it's enabled, Lamella takes over Home and library pages with its own layou
   - **Badges** — resolution, HDR / Dolby Vision, audio format and rating on every card, loaded in one batched request per screenful.
   - **Hover preview** — trailer (local, or YouTube if allowed), spec sheet, overview and actions.
   - **Pause screen** — position, time left, end time and what's playing.
+  - **Music player** — a themed mini bar and full-screen now playing (queue, synced lyrics, instant mix, favorite, sleep timer) in place of Jellyfin's bar during music. Jellyfin's own player plays the audio, so casting, lock-screen controls and play counts keep working.
   - **Entry points** — a header button to Lamella home, and "Lamella view" on native library pages that aren't taken over.
 - **Themes.** A theme is tokens + a few overrides + image treatments, over one shared structure. Three ship: **Mono** (monospace, hairline rules, halftone), **Editorial** (serif display, warm black, vermilion) and **Cinematic** (condensed display, rounded cards, amber).
 - **Custom components.** Drop a folder with a `component.json` into the server's component folder and it appears in the editor's palette.

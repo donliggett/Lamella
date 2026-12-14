@@ -1,6 +1,7 @@
 // Lamella page view: fetches a whole page (layout + data) once and mounts each section's component.
 // Home and library pages get a title bar; details pages (item:<id>) get a slim bar over their hero.
 import { api, play, openDetails, setFavorite, setPlayed, nativeDetailsHref, getOnce } from './api.js';
+import { player } from './player.js';
 import { h, icon, whenVisible } from './dom.js';
 import { imageAtom, imageUrl } from './images.js';
 import { routes } from './host.js';
@@ -9,7 +10,7 @@ import { posterCard, landscapeCard, specList, metaLine, actions, sectionHeader, 
 /** Helpers every section receives, so custom components need no imports. */
 const kit = {
   h, icon, imageAtom, imageUrl, posterCard, landscapeCard, specList, metaLine, actions, sectionHeader,
-  detailsHref, nativeDetailsHref, api, getOnce, play, openDetails, setFavorite, setPlayed, whenVisible, routes
+  detailsHref, nativeDetailsHref, api, getOnce, play, openDetails, setFavorite, setPlayed, whenVisible, routes, player
 };
 
 export function mountPage(host, route, { registry, manifest, setTitle }) {

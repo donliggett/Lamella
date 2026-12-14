@@ -111,7 +111,7 @@ export default {
   init(ctx) {
     // ctx.settings — this component's settings from the manifest response
     // ctx.onView(fn) — called with the page element on every page change
-    // ctx.api, ctx.manifest, ctx.isLamellaRoute(), ctx.headerSlot()
+    // ctx.api, ctx.player, ctx.manifest, ctx.isLamellaRoute(), ctx.headerSlot()
   }
 };
 ```
@@ -125,6 +125,20 @@ Custom universal components are always loaded; built-in ones follow the admin se
 3. Reload the dashboard page. Valid components appear in the **Add section** palette for the scopes they fit; invalid ones are listed with their errors and never load.
 
 Custom components run as code in every user's browser, with the same trust as the plugin itself. Only server admins can install them, and only through the server's file system.
+
+## Player API
+
+Sections receive `ctx.player`, universal components `ctx.player`, and any other script `window.Lamella.player`. Jellyfin's own player plays the audio; the API drives it through the server.
+
+| Member | Does |
+|---|---|
+| `play(ids, { startIndex, shuffle })` | Play tracks, albums, artists, playlists or genres (expanded to tracks) |
+| `playNext(ids)`, `addToQueue(ids)` | Insert after the current track, or append |
+| `mix(id)` | Instant mix from a track, album, artist, playlist or genre |
+| `toggle()`, `pause()`, `resume()`, `next()`, `previous()`, `stop()`, `seek(ms)`, `jump(index)` | Transport |
+| `setVolume(0–100)`, `toggleMute()`, `setRepeat('RepeatNone' \| 'RepeatAll' \| 'RepeatOne')`, `setShuffle(bool)` | Modes |
+| `setFavorite(bool)`, `sleep(minutes \| 'track' \| null)`, `lyrics(id?)` | Favorite, sleep timer, lyrics (`{ synced, lines: [{ ms, text }] }`) |
+| `state`, `on(fn)`, `track(id)` | Current state (`active`, `item`, `queue`, `index`, `positionMs`, `durationMs`, `paused`, `volume`, `repeat`, `shuffle`, `favorite`, `sleep`), change events, queue track info |
 
 ## Styling
 

@@ -1,0 +1,8 @@
+{
+  "id": "player",
+  "name": "Music player",
+  "description": "A themed mini bar and full-screen now playing for music: queue, synced lyrics, instant mix, favorite and sleep timer. Jellyfin's own player plays the audio.",
+  "kind": "universal",
+  "icon": "player",
+  "entry": "index.js"
+}

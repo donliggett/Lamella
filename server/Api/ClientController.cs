@@ -111,7 +111,8 @@ public sealed class ClientController : LamellaControllerBase
             {
                 badges = config.BadgesEnabled ? new { resolution = config.BadgeResolution, hdr = config.BadgeHdr, audio = config.BadgeAudio, rating = config.BadgeRating } : null,
                 hover = config.HoverEnabled ? new { delayMs = config.HoverDelayMs } : null,
-                pause = config.PauseEnabled ? new { delayMs = config.PauseDelayMs } : null
+                pause = config.PauseEnabled ? new { delayMs = config.PauseDelayMs } : null,
+                player = config.PlayerEnabled ? new { } : null
             },
             components
         });

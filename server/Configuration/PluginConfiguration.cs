@@ -62,6 +62,9 @@ public sealed class PluginConfiguration : BasePluginConfiguration
     /// <summary>YouTube trailers in the hover preview. Off by default: third-party request.</summary>
     public bool HoverRemoteTrailers { get; set; }
 
+    /// <summary>Lamella's music player (mini bar and now playing) replaces Jellyfin's bar during music.</summary>
+    public bool PlayerEnabled { get; set; } = true;
+
     public bool PauseEnabled { get; set; } = true;
 
     public int PauseDelayMs { get; set; } = 2500;

@@ -26,11 +26,12 @@ server/
   Api/                                  ClientController, PageController, LayoutsController, EnhancersController
 client/
   loader.js                             injected entry
-  core/                                 host (jellyfin-web hooks), api, dom, images (treatments), registry, page, arrange
+  core/                                 host (jellyfin-web hooks), api, dom, images (treatments), registry, page, arrange, player (music player API)
   molecules/card.js                     cards, spec list, meta line, actions, section header
+  molecules/menu.js                     card menu (play, shuffle, play next, add to queue, mix)
   sections/<id>/                        contained components (component.json + index.js)
-  enhancers/<id>/                       universal components
-  themes/mono/                          reference theme (theme.css, theme.json)
+  enhancers/<id>/                       universal components (badges, hover, pause, entry, player)
+  themes/<id>/                          theme.css + theme.json: mono (reference), editorial, cinematic
 assets/brand/                           marks (SVG) + catalog PNG; active mark = mark-waves (also inlined as `mark` in client/core/dom.js)
 manifest.json, scripts/release.py       plugin repository manifest + release helper
 .github/workflows/release.yml           tag v*.*.* → build, GitHub release, manifest update (docs/RELEASING.md)

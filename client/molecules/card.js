@@ -1,5 +1,7 @@
 // Molecules shared by sections: cards, spec lists, meta lines, section headers.
 import { play, detailsHref } from '../core/api.js';
+import { player } from '../core/player.js';
+import { openMenu } from './menu.js';
 import { h, icon } from '../core/dom.js';
 import { imageAtom } from '../core/images.js';
 
@@ -38,7 +40,7 @@ export function sectionHeader({ title, aside }) {
 /** Poster card (2:3). Carries data-id/data-type so universal components (badges, hover) attach. */
 export function posterCard(item, { spec = false, kind = 'poster' } = {}) {
   return h('a.lm-card.lm-card--poster', { href: detailsHref(item.id, item.type), dataset: { id: item.id, type: item.type }, title: item.name },
-    h('div.lm-card__media', null, imageAtom(item, { kind, maxWidth: 360, alt: '' }), progressBar(item)),
+    h('div.lm-card__media', null, imageAtom(item, { kind, maxWidth: 360, alt: '' }), progressBar(item), musicMenu(item)),
     h('span.lm-card__title', null, item.name),
     spec ? h('span.lm-card__spec', null, specText(item)) : h('span.lm-card__sub', null, item.year ? String(item.year) : typeLabel[item.type] || ''));
 }
@@ -60,6 +62,26 @@ export function landscapeCard(item) {
 /** Compact spec text for shelves: "2023 · 8.3". Badges add the technical part. */
 export function specText(item) {
   return [item.year, item.rating ? item.rating.toFixed(1) : null].filter(Boolean).join(' · ');
+}
+
+const MUSIC = new Set(['Audio', 'MusicAlbum', 'MusicArtist', 'Playlist', 'MusicGenre']);
+
+/** "⋯" on music cards: play, shuffle, play next, add to queue, instant mix. */
+function musicMenu(item) {
+  if (!MUSIC.has(item.type)) return null;
+  const btn = h('button.lm-card__more', { type: 'button', 'aria-label': `More for ${item.name}`, title: 'More' }, icon('more'));
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openMenu(btn, [
+      { label: 'Play', onSelect: () => player.play(item.id) },
+      item.type !== 'Audio' ? { label: 'Shuffle', onSelect: () => player.play(item.id, { shuffle: true }) } : null,
+      { label: 'Play next', onSelect: () => player.playNext(item.id) },
+      { label: 'Add to queue', onSelect: () => player.addToQueue(item.id) },
+      { label: 'Play mix', onSelect: () => player.mix(item.id) }
+    ], { label: item.name });
+  });
+  return btn;
 }
 
 function progressBar(item) {

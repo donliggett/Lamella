@@ -8,10 +8,16 @@ export const api = {
   },
 
   headers(json = false) {
-    const h = {
-      Accept: 'application/json',
-      Authorization: `MediaBrowser Client="Lamella", Token="${client().accessToken()}"`
-    };
+    // Same identity as jellyfin-web, so the server sees one session per browser, not a second "Lamella" one.
+    const c = client();
+    const id = [
+      `Client="${c.appName?.() || 'Jellyfin Web'}"`,
+      `Device="${c.deviceName?.() || 'Browser'}"`,
+      `DeviceId="${c.deviceId?.() || ''}"`,
+      `Version="${c.appVersion?.() || ''}"`,
+      `Token="${c.accessToken()}"`
+    ].join(', ');
+    const h = { Accept: 'application/json', Authorization: `MediaBrowser ${id}` };
     if (json) h['Content-Type'] = 'application/json';
     return h;
   },

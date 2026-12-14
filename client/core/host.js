@@ -1,6 +1,7 @@
 // Every jellyfin-web dependency lives in this file (spec §9): page events, the fallback page used
 // as a mount point, the header, and the ApiClient wait. A jellyfin-web change should be a one-file fix.
 import { api, flags } from './api.js';
+import { player } from './player.js';
 import { h, icon } from './dom.js';
 import { setTreatments } from './images.js';
 import { Registry } from './registry.js';
@@ -102,6 +103,7 @@ function enhancerContext(id) {
     manifest: state.manifest,
     settings: state.manifest.enhancers?.[id] ?? {},
     api,
+    player,
     onView: (fn) => viewListeners.add(fn),
     isLamellaRoute: () => location.hash.startsWith(ROUTE_PREFIX),
     /** Where to put a header button: before the search link (modern layout) or into .headerRight (legacy). */
@@ -117,6 +119,8 @@ function enhancerContext(id) {
 async function loadManifest() {
   state.userId = api.userId();
   state.manifest = await api.get('Lamella/Manifest');
+  // Public surface for other scripts: the player API (see docs/COMPONENTS.md).
+  window.Lamella = Object.freeze({ version: state.manifest.version, player });
   flags.details = state.manifest.takeOver?.details === true;
   try {
     localStorage.setItem('lamella.takeOverHome', state.manifest.takeOver?.home ? '1' : '0');
