@@ -7,6 +7,15 @@
     "owner": "donliggett",
     "category": "General",
     "imageUrl": "https://raw.githubusercontent.com/donliggett/Lamella/main/assets/brand/lamella-catalog.png",
-    "versions": []
+    "versions": [
+      {
+        "version": "0.2.0.0",
+        "changelog": "First release.\n\n- Home, library and details pages open Lamella layouts built from sections. \"Classic view\" opens the native page; Settings › Layouts chooses what Lamella takes over. Music libraries stay native by default.\n- Library sections: hero, spotlight, row, grid, spec shelf, genre wall, continue watching, collections, Browse (whole library with sort, genre/decade filters, unwatched/favorites, A–Z and endless scrolling), Ranked (top ten), Studios, Decades, Next up, Mosaic and Heading. Genre, studio and decade sections filter Browse.\n- Details pages for films, series, seasons, episodes and collections: details hero (play/resume, from start, trailer, favorite, watched), details sheet (credits, release, video/audio/subtitles, file, IMDb/TMDB links), cast, episodes with season tabs, and more like this. One layout per kind.\n- Dashboard layout editor: layouts per scope (Home, library type, single library, details kind), drag to reorder, settings forms generated from component manifests, draft preview.\n- Arrange: users hide and reorder sections for themselves; their changes follow later admin edits.\n- Badges, hover previews and a pause screen on native and Lamella pages.\n- Music player: a themed mini bar and full-screen now playing in place of Jellyfin's bar during music — queue (view and jump), synced lyrics, instant mix from a track, album, artist or genre, play next / add to queue, favorite, sleep timer, shuffle, repeat, volume and stop. Music cards get a menu (play, shuffle, play next, add to queue, play mix) and music genres a mix button. Jellyfin's own player plays the audio. Settings › Music player turns it off.\n- Themes: Mono, Editorial and Cinematic, with their fonts bundled. Custom themes from a server folder appear in the theme picker.\n- Custom components from a server folder.\n- Layouts, users' arrangements, custom components and custom themes live in `plugins/configurations/Lamella`, next to the plugin's settings, so they survive upgrades and go with configuration backups.\n- Requires Jellyfin 12.4 or later.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/donliggett/Lamella/releases/download/v0.2.0/lamella_0.2.0.0.zip",
+        "checksum": "4b0267eec13fa249347f7f4e4c01d7ae",
+        "timestamp": "2026-12-14T20:40:19Z"
+      }
+    ]
   }
 ]
