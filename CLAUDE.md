@@ -4,14 +4,14 @@ Jellyfin 12.x server plugin + vanilla-JS client that renders library pages as la
 
 ## Ground rules
 
-- **Sit beside jellyfin-web.** Never patch its files or router. Every jellyfin-web dependency lives in `client/core/host.js` (plus the documented selectors in enhancers). If jellyfin-web changes, fix it there.
+- **Take over without patching.** Lamella owns Home and library pages by default, but never patches jellyfin-web's files or router; "Classic view" (`classic=1`) always reaches the native page. Filtered native lists must never be redirected. Every jellyfin-web dependency lives in `client/core/host.js` (plus the documented selectors in enhancers). If jellyfin-web changes, fix it there.
 - **No client build step.** The client is plain ES modules embedded into the DLL. Don't add bundlers, frameworks or npm dependencies.
 - **Text as text.** Build DOM with `h()` from `client/core/dom.js`; never put item data into `innerHTML`.
 - **Themes never change structure.** Look lives in `client/themes/<id>/` (tokens, variants, treatments). Structure lives in layouts and components.
 - **Fail quietly.** A broken section removes itself; a failing data source returns an empty list and logs a warning.
 - **camelCase JSON.** Controllers return `JsonOk(...)` and read `ReadBody<T>()` (Lamella's serializer). Jellyfin's MVC defaults to PascalCase.
 - **Admin-only writes.** Layout endpoints use the `RequiresElevation` policy; drafts are honoured only for admins.
-- **No license file** until the owner chooses one.
+- **License: GPL-2.0** (same as Jellyfin). Keep `LICENSE` in release zips.
 
 ## Map
 
@@ -31,7 +31,9 @@ client/
   sections/<id>/                        contained components (component.json + index.js)
   enhancers/<id>/                       universal components
   themes/mono/                          reference theme (theme.css, theme.json)
-assets/brand/                           marks (SVG); client/assets/mark.svg is the active one
+assets/brand/                           marks (SVG) + catalog PNG; active mark = mark-waves (also inlined as `mark` in client/core/dom.js)
+manifest.json, scripts/release.py       plugin repository manifest + release helper
+.github/workflows/release.yml           tag v*.*.* → build, GitHub release, manifest update (docs/RELEASING.md)
 ```
 
 ## Common tasks
@@ -40,6 +42,10 @@ assets/brand/                           marks (SVG); client/assets/mark.svg is t
 - **New data source:** extend `SourceResolver.Resolve`, add the name to `ComponentRegistry.Sources`, document it in `docs/COMPONENTS.md`.
 - **New theme:** copy `client/themes/mono/`, change tokens/treatments, add an `<option>` in `configPage.html`.
 - **Change built-in default layouts:** `LayoutService.Default`.
+
+## Releasing
+
+Add a `## x.y.z` section to `CHANGELOG.md`, then tag `vx.y.z` on `main`. Never edit release entries in `manifest.json` by hand.
 
 ## Verify before handing back
 

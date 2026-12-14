@@ -69,7 +69,7 @@ export function mountPage(host, route, { registry, manifest, setTitle }) {
         h('h1', null, page.title),
         h('span.lm-topbar__meta', null, `Layout ${layoutLabel}${route.draft ? ' · draft preview' : ''}`)),
       h('div.lm-topbar__actions', null,
-        page.libraryId ? h('a.lm-link', { href: routes.nativeLibrary(page.libraryId, lib?.collectionType || page.collectionType) }, 'Classic view ↗') : null,
+        h('a.lm-link', { href: page.libraryId ? routes.nativeLibrary(page.libraryId, lib?.collectionType || page.collectionType) : routes.nativeHome() }, 'Classic view ↗'),
         h('button.lm-btn', { type: 'button', onclick: arrange }, 'Arrange')));
   }
 

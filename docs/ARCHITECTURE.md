@@ -8,7 +8,7 @@ Lamella is a Jellyfin server plugin that adds a modular, themeable UI layer to J
 
 ## 1. Principles
 
-- **Sit beside, don't replace.** Lamella adds its own pages and enhances native ones; it never patches jellyfin-web files or its router. The native UI is always one click away.
+- **Take over, without patching.** While enabled, Lamella owns Home and library pages with its own layouts — but it never modifies jellyfin-web files or its router, and the native page is always one click away ("Classic view").
 - **Describe, don't fetch.** Components declare what data they need. The server resolves a whole page in one request.
 - **Structure and look are separate.** Layouts decide *what* appears; themes decide *how it looks*. Changing one never requires touching the other.
 - **Load only what a page uses.** A tiny loader decides per route which modules to import.
@@ -36,12 +36,13 @@ Pages       Jellyfin surfaces — Home · library (Movies, TV, Music …) · col
 | Surface | How Lamella attaches |
 |---|---|
 | **Lamella pages** (`#/lamella/home`, `#/lamella/library?id=…`) | jellyfin-web routes unknown paths to its fallback page (`#fallbackPage`). Lamella detects `/lamella/` in the route on `viewshow`, hides the fallback content and mounts its own view in the same page — header, back button and navigation stay native. |
-| **Entry points** | Always on: a "Lamella view" control on native library pages and Lamella home sections that link into Lamella pages. Native navigation is untouched on install. |
-| **Library links** | Opt-in, per library type, by the admin: when enabled, library tiles and nav links open the Lamella page instead; the native page stays reachable from a "Classic view" control. Default off — installing the plugin never changes where existing links go. |
+| **Take-over** | On by default for Home and library landing pages (`#/home`; `#/movies`, `#/tv`, `#/music`, `#/homevideos` with `topParentId`; `#/list?parentId=…` with no other filters). The host redirects these to the Lamella route on boot, on `hashchange` and on `viewshow`. Admins can switch Home or libraries off, or keep chosen library types native. Filtered native lists (genre, studio …) are never redirected. A `classic=1` parameter opts a single visit out; "Classic view" links carry it. |
+| **No-flash gate** | When Home is taken over, the loader hides `#indexPage` from first paint (flag remembered from the last manifest) until the redirect happens, with a 4-second safety release. |
+| **Entry points** | A header button to Lamella home; "Lamella view" on native library pages (kept-native types, or reached through "Classic view"). |
 | **Native pages** | Universal components (badges, hover preview, pause screen) enhance native markup in place. |
 | **Fallback plan** | If a future jellyfin-web changes fallback behaviour, the same view mounts in a full-screen host layer above the app. Only the mount point changes. |
 
-Hooks relied on (verified against jellyfin-web 12.4): bubbling `viewshow` events from each page; `window.ApiClient`; the fallback page `#fallbackPage`; cards rendered as `.card[data-id][data-type]`; video element `video.htmlvideoplayer`; the toolbar search link (`a[href^="#/search"]`) as the header anchor; `window.LibraryMenu.setTitle`.
+Hooks relied on (verified against jellyfin-web 12.4): bubbling `viewshow` events from each page; native route shapes for Home and libraries (§3 take-over); the native home page id `#indexPage`; `window.ApiClient`; the fallback page `#fallbackPage`; cards rendered as `.card[data-id][data-type]`; video element `video.htmlvideoplayer`; the toolbar search link (`a[href^="#/search"]`) as the header anchor; `window.LibraryMenu.setTitle`.
 
 Playback: jellyfin-web exposes no playback API, so **Play** asks the server to send a `PlayNow` command to the browser's own session (the remote-control path). If that fails, it opens the item's details page.
 
@@ -275,15 +276,16 @@ server/
 
 | Topic | Decision |
 |---|---|
-| Placement | Sit beside jellyfin-web; never patch its files or router (§3) |
-| Library links | Opt-in per library type; default off (§3) |
+| Placement | Never patch jellyfin-web's files or router; Lamella pages live at their own routes (§3) |
+| Take-over | On by default for Home and libraries while the plugin is enabled; per-type opt-out; "Classic view" always available (§3) |
 | Layout editor | Jellyfin dashboard plugin page, with draft preview (§5.3) |
 | User control | Hide and reorder sections, stored as diffs (§5.2) |
 | Theme choice | Admin-only for now (§7) |
 | Treatments | Theme concern; client rendering in v1, server rendering later (§7.1) |
+| License | GPL-2.0, matching Jellyfin |
+| Distribution | Plugin repository: `manifest.json` in this repo, served from GitHub; releases built by GitHub Actions on version tags ([RELEASING.md](RELEASING.md)) |
+| Mark | Waves (`assets/brand/mark-waves.svg`): stacked layers, the accent wave running full width |
 
 ## 11. Open questions
 
-- License: not yet chosen.
-- Lamella mark: default is "Layers → Play" (`assets/brand/mark-layers.svg`); alternatives in the same folder.
 - `nextup` data source (TV) is reserved but not implemented.

@@ -12,6 +12,10 @@
     <FileVersion>$(Version)</FileVersion>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Authors>Don Liggett</Authors>
+    <Copyright>Copyright © 2026 Don Liggett</Copyright>
+    <PackageLicenseExpression>GPL-2.0-only</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/donliggett/Lamella</RepositoryUrl>
   </PropertyGroup>
 
   <ItemGroup>

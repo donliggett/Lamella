@@ -14,13 +14,19 @@ public sealed class PluginConfiguration : BasePluginConfiguration
     /// <summary>Theme id (a folder under client/themes).</summary>
     public string Theme { get; set; } = "mono";
 
-    /// <summary>
-    /// Library types whose library links open Lamella pages instead of the native page
-    /// (e.g. "movies", "tvshows"). Empty by default: installing never changes native navigation.
-    /// </summary>
-    public string[] LibraryLinks { get; set; } = [];
+    /// <summary>Home opens the Lamella layout instead of the native home page.</summary>
+    public bool TakeOverHome { get; set; } = true;
 
-    /// <summary>Show "Lamella view" entry points on native pages and in the header.</summary>
+    /// <summary>Library pages open the Lamella layout instead of the native page.</summary>
+    public bool TakeOverLibraries { get; set; } = true;
+
+    /// <summary>
+    /// Library types that keep their native page even when <see cref="TakeOverLibraries"/> is on
+    /// (e.g. "books"). The native page is always reachable from "Classic view".
+    /// </summary>
+    public string[] ClassicTypes { get; set; } = [];
+
+    /// <summary>Show the Lamella header button, and "Lamella view" on native pages Lamella does not take over.</summary>
     public bool EntryPoints { get; set; } = true;
 
     /// <summary>Seconds a resolved page is cached per user.</summary>

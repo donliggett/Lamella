@@ -1,0 +1,12 @@
+[
+  {
+    "guid": "3c5ad408-9a6f-458f-bd21-006c20de0638",
+    "name": "Lamella",
+    "overview": "Modular, themeable layouts for Jellyfin Web",
+    "description": "Library pages and Home built from sections, a dashboard layout editor, personal arrangement, plus badges, hover previews and a pause screen across Jellyfin Web. Works in clients that load the server's Jellyfin Web.",
+    "owner": "donliggett",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/donliggett/Lamella/main/assets/brand/lamella-catalog.png",
+    "versions": []
+  }
+]

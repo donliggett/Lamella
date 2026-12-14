@@ -1,0 +1,64 @@
+# Builds the plugin, publishes a GitHub release and adds the version to manifest.json
+# whenever a version tag is pushed (e.g. v0.2.0). See docs/RELEASING.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the tagged commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Versions
+        id: v
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "jellyfin=$(python3 -c "import sys; p=(sys.argv[1].split('.')+['0']*4)[:4]; print('.'.join(p))" "$tag")" >> "$GITHUB_OUTPUT"
+
+      - name: Check changelog
+        run: python3 scripts/release.py notes --version "${{ steps.v.outputs.tag }}" > notes.md
+
+      - name: Build
+        run: dotnet build server/Lamella.csproj -c Release -p:Version=${{ steps.v.outputs.jellyfin }}
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          zip -j "dist/lamella_${{ steps.v.outputs.jellyfin }}.zip" \
+            server/bin/Release/net10.0/Jellyfin.Plugin.Lamella.dll LICENSE
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "dist/lamella_${{ steps.v.outputs.jellyfin }}.zip" \
+            --title "Lamella ${{ steps.v.outputs.tag }}" --notes-file notes.md
+
+      - name: Add version to manifest.json on main
+        run: |
+          git fetch origin main
+          git checkout main
+          python3 scripts/release.py manifest \
+            --version "${{ steps.v.outputs.tag }}" \
+            --zip "dist/lamella_${{ steps.v.outputs.jellyfin }}.zip" \
+            --url "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/lamella_${{ steps.v.outputs.jellyfin }}.zip"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          git commit -m "manifest: Lamella ${{ steps.v.outputs.tag }}"
+          git push origin main

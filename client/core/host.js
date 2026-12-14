@@ -19,12 +19,65 @@ export async function boot(base) {
 
   document.addEventListener('viewshow', (e) => onView(e.target), true);
   window.addEventListener('hashchange', () => {
+    if (takeOver()) return;
     // Same-page hash changes (e.g. switching library) don't always fire viewshow.
     if (location.hash.startsWith(ROUTE_PREFIX)) onView(currentPage());
   });
 
+  if (takeOver()) return;
+  ungate();
   const page = currentPage();
   if (page) onView(page);
+}
+
+// ---- take-over: when enabled, native Home and library pages open their Lamella layout -------
+
+/** Parses a jellyfin-web hash into a native page Lamella may take over, or null. */
+export function nativeTarget(hash) {
+  const [rawPath, query = ''] = (hash || '').replace(/^#\/?/, '').split('?');
+  const path = rawPath.replace(/\/$/, '');
+  const q = new URLSearchParams(query);
+  const classic = q.get('classic') === '1';
+
+  if (path === 'home' || path === '') {
+    const tab = q.get('tab');
+    return tab && tab !== '0' ? null : { kind: 'home', classic };
+  }
+
+  // Library landing pages only. Filtered lists (genre, studio, …) also carry parentId and must stay native.
+  const landing = { movies: 1, tv: 1, music: 1, homevideos: 1 };
+  if (landing[path] && q.get('topParentId')) {
+    return { kind: 'library', id: q.get('topParentId').replace(/-/g, ''), classic };
+  }
+  const listKeys = new Set(['parentId', 'serverId', 'collectionType', 'classic']);
+  if (path === 'list' && q.get('parentId') && [...q.keys()].every((k) => listKeys.has(k))) {
+    return { kind: 'library', id: q.get('parentId').replace(/-/g, ''), classic };
+  }
+  return null;
+}
+
+/** Redirects to the Lamella layout if this route is taken over. Returns true when it redirected. */
+function takeOver() {
+  const rules = state.manifest?.takeOver;
+  const t = rules ? nativeTarget(location.hash) : null;
+  if (!t || t.classic) return false;
+
+  if (t.kind === 'home' && rules.home) {
+    location.replace(routes.lamellaHome());
+    return true;
+  }
+  if (t.kind === 'library' && rules.libraries) {
+    const lib = state.manifest.libraries.find((l) => l.id === t.id);
+    if (lib && !(rules.classicTypes || []).includes(lib.collectionType)) {
+      location.replace(routes.lamellaLibrary(lib.id));
+      return true;
+    }
+  }
+  return false;
+}
+
+function ungate() {
+  document.documentElement.classList.remove('lm-gate');
 }
 
 /** The context handed to universal components. */
@@ -49,12 +102,15 @@ function enhancerContext(id) {
 async function loadManifest() {
   state.userId = api.userId();
   state.manifest = await api.get('Lamella/Manifest');
+  try {
+    localStorage.setItem('lamella.takeOverHome', state.manifest.takeOver?.home ? '1' : '0');
+  } catch { /* storage may be unavailable */ }
   state.registry = new Registry(state.manifest.components, assetUrl);
   await loadTheme(state.manifest.theme);
 
   for (const c of state.manifest.components.filter((x) => x.kind === 'universal')) {
-    // 'entry' always loads: it also handles opt-in library links, and checks entryPoints itself.
-    const enabled = c.id === 'entry' || c.origin === 'custom' || state.manifest.enhancers?.[c.id] != null;
+    // 'entry' (header button, "Lamella view") follows the entryPoints setting.
+    const enabled = c.id === 'entry' ? state.manifest.entryPoints !== false : c.origin === 'custom' || state.manifest.enhancers?.[c.id] != null;
     if (!enabled) continue;
     state.registry.load(c.id)
       .then((mod) => mod.default?.init?.(enhancerContext(c.id)))
@@ -82,6 +138,8 @@ function onView(page) {
     location.reload();
     return;
   }
+  if (takeOver()) return;
+  ungate();
 
   if (location.hash.startsWith(ROUTE_PREFIX) && page.id === 'fallbackPage') {
     mountLamella(page);
@@ -153,6 +211,7 @@ function waitForClient() {
 export const routes = {
   lamellaLibrary: (id) => `${ROUTE_PREFIX}library?id=${id}`,
   lamellaHome: () => `${ROUTE_PREFIX}home`,
+  nativeHome: () => '#/home?classic=1',
   nativeLibrary(id, collectionType) {
     const page = { movies: 'movies', tvshows: 'tv', music: 'music', homevideos: 'homevideos', books: 'list', boxsets: 'list', playlists: 'list' }[collectionType] || 'list';
     return page === 'list'

@@ -93,4 +93,4 @@ The plugin was verified against the official Jellyfin 12.4 Linux build with a sm
 
 ## Release packaging
 
-`build.yaml` describes the plugin for the Jellyfin Plugin Repository Manager (`jprm`). Set `version` and `changelog`, then build a release zip with `jprm` or zip the DLL manually. Publishing a plugin repository manifest is not set up yet.
+Releases are built by GitHub Actions when a version tag is pushed. See [RELEASING.md](RELEASING.md).

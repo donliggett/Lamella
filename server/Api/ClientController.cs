@@ -105,7 +105,7 @@ public sealed class ClientController : LamellaControllerBase
             theme = new { id = config.Theme, baseUrl = $"Lamella/c/{version}/themes/{config.Theme}/" },
             isAdmin = user.HasPermission(PermissionKind.IsAdministrator),
             entryPoints = config.EntryPoints,
-            libraryLinks = config.LibraryLinks,
+            takeOver = new { home = config.TakeOverHome, libraries = config.TakeOverLibraries, classicTypes = config.ClassicTypes },
             libraries,
             enhancers = new
             {

@@ -326,9 +326,9 @@ export default function LamellaEditor(view) {
       if (input.type === 'checkbox') input.checked = !!v;
       else input.value = v ?? '';
     }
-    const links = new Set(state.config.LibraryLinks || []);
-    $('links').replaceChildren(...TYPES.filter(([k]) => k !== 'mixed').map(([k, label]) =>
-      el('label.lmx-check', null, el('input', { type: 'checkbox', 'data-link': k, checked: links.has(k) }), label)));
+    const classic = new Set(state.config.ClassicTypes || []);
+    $('classic').replaceChildren(...TYPES.map(([k, label]) =>
+      el('label.lmx-check', null, el('input', { type: 'checkbox', 'data-classic': k, checked: classic.has(k) }), label)));
   }
 
   async function saveSettings(e) {
@@ -341,7 +341,7 @@ export default function LamellaEditor(view) {
         else if (input.type === 'number') cfg[input.name] = parseInt(input.value, 10) || 0;
         else cfg[input.name] = input.value;
       }
-      cfg.LibraryLinks = [...$('links').querySelectorAll('[data-link]')].filter((x) => x.checked).map((x) => x.dataset.link);
+      cfg.ClassicTypes = [...$('classic').querySelectorAll('[data-classic]')].filter((x) => x.checked).map((x) => x.dataset.classic);
       const result = await ApiClient.updatePluginConfiguration(PLUGIN_ID, cfg);
       state.config = cfg;
       Dashboard.processPluginConfigurationUpdateResult(result);

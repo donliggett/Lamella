@@ -1,37 +1,20 @@
-// Entry points: a header button to Lamella home, a "Lamella view" link on native library pages,
-// and — only for library types the admin opted in — opening Lamella pages instead of native ones.
+// Entry points: a header button to Lamella home, and a "Lamella view" button on native library pages
+// (those Lamella doesn't take over, or reached through "Classic view"). Taking over is done by the host.
 import { h, icon } from '../../core/dom.js';
-import { routes } from '../../core/host.js';
+import { routes, nativeTarget } from '../../core/host.js';
 
 export default {
   init(ctx) {
-    const libs = new Map(ctx.manifest.libraries.map((l) => [l.id, l]));
-    const redirectTypes = new Set(ctx.manifest.libraryLinks || []);
-
-    const showLinks = ctx.manifest.entryPoints !== false;
+    const libs = new Set(ctx.manifest.libraries.map((l) => l.id));
 
     ctx.onView((page) => {
-      if (showLinks) addHeaderButton();
-      const lib = nativeLibrary();
-      if (!lib) return;
-
-      if (redirectTypes.has(lib.collectionType) && !lib.classic) {
-        location.replace(routes.lamellaLibrary(lib.id));
-        return;
-      }
-
-      if (showLinks && !page.querySelector(':scope > .lm-entry')) {
-        page.append(h('a.lm-entry', { href: routes.lamellaLibrary(lib.id) }, icon('mark'), 'Lamella view'));
+      addHeaderButton();
+      const t = nativeTarget(location.hash);
+      if (t?.kind !== 'library' || !libs.has(t.id)) return;
+      if (!page.querySelector(':scope > .lm-entry')) {
+        page.append(h('a.lm-entry', { href: routes.lamellaLibrary(t.id) }, icon('mark'), 'Lamella view'));
       }
     });
-
-    function nativeLibrary() {
-      if (ctx.isLamellaRoute()) return null;
-      const q = new URLSearchParams(location.hash.split('?')[1] || '');
-      const id = (q.get('topParentId') || q.get('parentId') || '').replace(/-/g, '');
-      const lib = libs.get(id);
-      return lib ? { ...lib, classic: q.get('classic') === '1' } : null;
-    }
 
     function addHeaderButton() {
       if (document.querySelector('.lm-header-btn')) return;
